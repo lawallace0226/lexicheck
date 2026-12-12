@@ -1,0 +1,4129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LexiCheck" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <title>LexiCheck · 离线英文自学与每日视频</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-elevated: #FFFFFF;
+      --surface-subtle: #E5E5EA;
+      --input-bg: #F2F2F7;
+      --text-primary: #1C1C1E;
+      --text-secondary: #6C6C70;
+      --text-tertiary: #8E8E93;
+      --separator: rgba(60, 60, 67, 0.12);
+      --blue: #007AFF;
+      --blue-soft: rgba(0, 122, 255, 0.12);
+      --green: #34C759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --orange: #FF9500;
+      --orange-soft: rgba(255, 149, 0, 0.14);
+      --red: #FF3B30;
+      --red-soft: rgba(255, 59, 48, 0.13);
+      --purple: #AF52DE;
+      --purple-soft: rgba(175, 82, 222, 0.13);
+      --tabbar-bg: rgba(249, 249, 249, 0.86);
+      --header-bg: rgba(242, 242, 247, 0.85);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --surface: #1C1C1E;
+        --surface-elevated: #2C2C2E;
+        --surface-subtle: #2C2C2E;
+        --input-bg: #2C2C2E;
+        --text-primary: #FFFFFF;
+        --text-secondary: #AEAEB2;
+        --text-tertiary: #8E8E93;
+        --separator: rgba(84, 84, 88, 0.45);
+        --blue: #0A84FF;
+        --blue-soft: rgba(10, 132, 255, 0.2);
+        --green: #30D158;
+        --green-soft: rgba(48, 209, 88, 0.2);
+        --orange: #FF9F0A;
+        --orange-soft: rgba(255, 159, 10, 0.2);
+        --red: #FF453A;
+        --red-soft: rgba(255, 69, 58, 0.2);
+        --purple: #BF5AF2;
+        --purple-soft: rgba(191, 90, 242, 0.2);
+        --tabbar-bg: rgba(28, 28, 30, 0.84);
+        --header-bg: rgba(0, 0, 0, 0.82);
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #000000;
+      --surface: #1C1C1E;
+      --surface-elevated: #2C2C2E;
+      --surface-subtle: #2C2C2E;
+      --input-bg: #2C2C2E;
+      --text-primary: #FFFFFF;
+      --text-secondary: #AEAEB2;
+      --text-tertiary: #8E8E93;
+      --separator: rgba(84, 84, 88, 0.45);
+      --blue: #0A84FF;
+      --blue-soft: rgba(10, 132, 255, 0.2);
+      --green: #30D158;
+      --green-soft: rgba(48, 209, 88, 0.2);
+      --orange: #FF9F0A;
+      --orange-soft: rgba(255, 159, 10, 0.2);
+      --red: #FF453A;
+      --red-soft: rgba(255, 69, 58, 0.2);
+      --purple: #BF5AF2;
+      --purple-soft: rgba(191, 90, 242, 0.2);
+      --tabbar-bg: rgba(28, 28, 30, 0.84);
+      --header-bg: rgba(0, 0, 0, 0.82);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-overflow-scrolling: touch;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    button, a, .chip, .tab-btn, .card-action {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* App Shell */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--header-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      padding: calc(var(--safe-top) + 12px) 18px 12px;
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-group h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .offline-pill.is-offline {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .main-content {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 16px calc(92px + var(--safe-bottom));
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* iOS Grouped Cards */
+    .ios-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin: 18px 4px 8px;
+    }
+
+    /* Quick Chips */
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      border: none;
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .chip.active {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* Video Player & Cards */
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #000000;
+      margin-bottom: 12px;
+    }
+
+    .video-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-offline-banner {
+      background: var(--input-bg);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .video-cover-card {
+      position: relative;
+      width: 100%;
+      min-height: 180px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #1C1C1E 0%, #2C2C34 55%, #0A2A5E 100%);
+      color: #FFFFFF;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .play-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .video-cover-card:active .play-circle {
+      transform: scale(0.93);
+    }
+
+    .video-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 6px 0 4px;
+    }
+
+    .video-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sentence-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--purple);
+    }
+
+    .sentence-en {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .sentence-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .vocab-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vocab-word {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+      word-break: break-word;
+    }
+
+    .vocab-meaning {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .vocab-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Text Editor */
+    .editor-box {
+      width: 100%;
+      min-height: 145px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.55;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      display: block;
+    }
+
+    .editor-box::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .editor-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 12px 16px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #FFFFFF;
+      flex: 1 1 140px;
+    }
+
+    .btn-secondary {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .btn-purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .btn-subtle {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-xs {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Score & Highlight Box */
+    .score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 0.5px solid var(--separator);
+      margin-bottom: 14px;
+    }
+
+    .score-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .score-good { background: var(--green-soft); color: var(--green); }
+    .score-mid { background: var(--orange-soft); color: var(--orange); }
+    .score-low { background: var(--red-soft); color: var(--red); }
+
+    .score-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .score-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .highlighted-preview {
+      font-size: 16px;
+      line-height: 1.75;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--input-bg);
+      word-break: break-word;
+    }
+
+    .err-mark {
+      border-radius: 5px;
+      padding: 1px 3px;
+      cursor: pointer;
+      font-weight: 500;
+      border-bottom: 2px solid currentColor;
+    }
+
+    .err-chinglish, .err-grammar {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .err-article, .err-spelling {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .err-style {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Issue Cards */
+    .issue-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--red);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .issue-card.cat-article, .issue-card.cat-spelling { border-left-color: var(--orange); }
+    .issue-card.cat-style { border-left-color: var(--blue); }
+    .issue-card.pulse { box-shadow: 0 0 0 2px var(--blue); }
+
+    .issue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .issue-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-orange { background: var(--orange-soft); color: var(--orange); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+
+    .diff-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .diff-wrong {
+      text-decoration: line-through;
+      color: var(--red);
+      background: var(--red-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .diff-arrow {
+      color: var(--text-tertiary);
+      font-size: 13px;
+    }
+
+    .diff-right {
+      color: var(--green);
+      background: var(--green-soft);
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .issue-explain {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .issue-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Practice Section */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .quiz-prompt {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin: 10px 0 16px;
+      padding: 14px;
+      background: var(--input-bg);
+      border-radius: var(--radius-md);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:active {
+      transform: scale(0.985);
+    }
+
+    .quiz-opt.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--text-primary);
+    }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    /* Native 10 Patterns & Progress Bar */
+    .progress-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .progress-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .progress-pct {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      width: 0%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .pattern-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--blue);
+    }
+
+    .pattern-card.is-done {
+      border-left-color: var(--green);
+    }
+
+    .pattern-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .pattern-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .pattern-en {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .pattern-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 0.5px solid var(--separator);
+      display: none;
+    }
+
+    .pattern-card.open .pattern-body {
+      display: block;
+    }
+
+    .formula-box {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .example-box {
+      background: var(--input-bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Notebook & Flashcards */
+    .segment-control {
+      display: flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .segment-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segment-btn.active {
+      background: var(--surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .flashcard {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px 20px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .flashcard-side-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      letter-spacing: 0.3px;
+    }
+
+    .flashcard-body {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin: 18px 0;
+    }
+
+    .flashcard-hint {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .note-item {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .note-item.mastered {
+      opacity: 0.68;
+    }
+
+    /* Settings List (iOS Inset Grouped) */
+    .ios-list {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .ios-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      gap: 12px;
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .ios-row:last-child {
+      border-bottom: none;
+    }
+
+    .ios-row-title {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .ios-row-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Bottom Tab Bar (5 iOS Tabs) */
+    .tab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--tabbar-bg);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-top: 0.5px solid var(--separator);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+    }
+
+    .tab-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .tab-btn.active {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 10px 0 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(28, 28, 30, 0.92);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Reward System UI */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .reward-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      color: var(--orange);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+
+    .reward-pill:active {
+      transform: scale(0.94);
+    }
+
+    .xp-strip {
+      max-width: 680px;
+      margin: 8px auto 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .xp-mini-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .xp-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--orange), var(--blue));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .xp-float {
+      position: fixed;
+      top: calc(var(--safe-top) + 64px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: linear-gradient(135deg, #FF9500, #FF5E3A);
+      color: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(255, 149, 0, 0.35);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .xp-float.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    .quest-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .quest-item.done {
+      background: var(--green-soft);
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge-tile {
+      background: var(--input-bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      text-align: center;
+      opacity: 0.42;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .badge-tile.unlocked {
+      opacity: 1;
+      background: var(--orange-soft);
+    }
+
+    .badge-icon {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .badge-name {
+      font-size: 10.5px;
+      font-weight: 600;
+      margin-top: 4px;
+      color: var(--text-primary);
+    }
+
+    .shop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      margin-bottom: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 10px;
+      color: var(--text-tertiary);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-title-group">
+        <h1 id="headerTitle">每日视频</h1>
+        <div class="header-subtitle" id="headerSubtitle">联网看真实视频 · 断网精读长难句与深词</div>
+      </div>
+      <div class="header-actions">
+        <button class="reward-pill" id="openRewardCenterBtn" type="button" aria-label="打开成长奖励中心">
+          <span id="headerLevelBadge">Lv.1</span>
+          <span>·</span>
+          <span id="headerCoinsBadge">0 币</span>
+        </button>
+        <div class="offline-pill" id="offlinePill">
+          <span class="offline-dot"></span>
+          <span id="offlineText">联网增强</span>
+        </div>
+      </div>
+    </div>
+    <div class="xp-strip">
+      <span id="headerStreakText">连学 1 天</span>
+      <div class="xp-mini-track"><div class="xp-mini-fill" id="headerXpFill"></div></div>
+      <span id="headerXpText">0/150 XP</span>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- TAB 1: DAILY YOUTUBE VIDEO + COMPLEX SENTENCES & ADVANCED VOCAB -->
+    <section id="view-video" class="view-section active" aria-label="每日视频">
+      <div class="chips-row" id="videoCategoryChips">
+        <button class="chip active" data-vcat="all">全部混合</button>
+        <button class="chip" data-vcat="science">科学科普</button>
+        <button class="chip" data-vcat="comm">演讲沟通</button>
+        <button class="chip" data-vcat="tech">科技文化</button>
+        <button class="chip" data-vcat="custom">我的导入</button>
+      </div>
+
+      <div class="ios-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+          <span class="issue-badge badge-purple" id="videoBadge">今日推荐 · 科学脑力</span>
+          <span style="font-size:12px;color:var(--text-secondary);" id="videoIndexLabel">1 / 6</span>
+        </div>
+
+        <div id="videoPlayerSlot"></div>
+
+        <div class="video-title" id="videoTitle"></div>
+        <div class="video-meta" id="videoMeta"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="nextVideoBtn" type="button">换一个视频</button>
+          <a class="btn btn-secondary btn-sm" id="openYoutubeLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">在 YouTube 打开</a>
+          <button class="btn btn-purple btn-sm" id="openImportVideoBtn" type="button">+ 导入提取</button>
+        </div>
+      </div>
+
+      <div class="section-label">原声长难句精析（可离线精读与跟读）</div>
+      <div id="videoSentencesList"></div>
+
+      <div class="section-label">高频深字与高阶词块（一键存入错题闪卡）</div>
+      <div class="vocab-grid" id="videoVocabGrid"></div>
+    </section>
+
+    <!-- TAB 2: GRAMMAR CHECK -->
+    <section id="view-check" class="view-section" aria-label="语法检查">
+      <div class="chips-row" id="sampleChips">
+        <button class="chip" data-sample="chinglish">中式英语例句</button>
+        <button class="chip" data-sample="email">职场邮件例句</button>
+        <button class="chip" data-sample="daily">日常口语例句</button>
+        <button class="chip" data-sample="clean">无错标准句</button>
+      </div>
+
+      <div class="ios-card">
+        <textarea id="grammarInput" class="editor-box" spellcheck="false" autocomplete="off" placeholder="输入或粘贴英文句子，支持断网检查语法、时态、冠词、拼写和中式英语表达…"></textarea>
+        <div class="editor-meta">
+          <span id="wordStats">0 词 · 0 句</span>
+          <button class="btn btn-subtle btn-sm" id="clearInputBtn" type="button">清空</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="checkGrammarBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            检查语法
+          </button>
+          <button class="btn btn-secondary" id="speakInputBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            朗读
+          </button>
+        </div>
+      </div>
+
+      <div id="resultContainer" style="display:none;">
+        <div class="ios-card">
+          <div class="score-banner">
+            <div class="score-left">
+              <div class="score-ring score-good" id="scoreRing">100</div>
+              <div>
+                <div class="score-title" id="scoreTitle">语法很自然</div>
+                <div class="score-desc" id="scoreDesc">未发现明显语法问题</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="highlighted-preview" id="highlightedPreview"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" id="fixAllBtn" type="button" style="flex:1;">全部一键修正</button>
+            <button class="btn btn-subtle btn-sm" id="copyResultBtn" type="button">复制文本</button>
+          </div>
+        </div>
+
+        <div class="section-label" id="issuesHeading">发现的问题</div>
+        <div id="issuesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DAILY PRACTICE & NATIVE 10 PATTERNS -->
+    <section id="view-practice" class="view-section" aria-label="每日练习">
+      <div class="segment-control" id="practiceModeControl">
+        <button class="segment-btn active" data-pmode="patterns" type="button">母语十大句型</button>
+        <button class="segment-btn" data-pmode="quiz" type="button">语法纠错刷题</button>
+      </div>
+
+      <!-- Mode A: 10 Core Native Patterns with Progress Bar -->
+      <div id="patternsSubView">
+        <div class="progress-card">
+          <div class="progress-top">
+            <span class="progress-title">母语句型通关进度</span>
+            <span class="progress-pct" id="patternProgressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="patternProgressFill"></div>
+          </div>
+          <div class="progress-sub">
+            <span id="patternProgressCount">已掌握 0 / 10 个核心句型</span>
+            <span id="patternStageBadge">阶段：筑基起步</span>
+          </div>
+        </div>
+        <div id="patternsList"></div>
+      </div>
+
+      <!-- Mode B: Grammar Error Correction Quiz -->
+      <div id="quizSubView" style="display:none;">
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-value" id="statDone">0</div>
+            <div class="stat-label">累计练习</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value" id="statAcc">0%</div>
+            <div class="stat-label">正确率</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value" id="statNotes">0</div>
+            <div class="stat-label">错题/词块</div>
+          </div>
+        </div>
+
+        <div class="chips-row" id="practiceFilterChips">
+          <button class="chip active" data-cat="all">全部题型</button>
+          <button class="chip" data-cat="chinglish">中式英语</button>
+          <button class="chip" data-cat="tense">主谓与时态</button>
+          <button class="chip" data-cat="prep">介词与冠词</button>
+          <button class="chip" data-cat="advanced">倒装/被动/疑问</button>
+        </div>
+
+        <div class="ios-card" id="quizCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="issue-badge badge-blue" id="quizTag">中式英语</span>
+            <span style="font-size:12px;color:var(--text-secondary);" id="quizProgress">1 / 18</span>
+          </div>
+          <div class="quiz-prompt" id="quizPrompt"></div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+          <div class="btn-row" id="quizNextRow" style="display:none;">
+            <button class="btn btn-secondary btn-sm" id="saveQuizMistakeBtn" type="button">加入错题本</button>
+            <button class="btn btn-primary btn-sm" id="nextQuizBtn" type="button" style="flex:1;">下一题</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: NOTEBOOK & FLASHCARDS -->
+    <section id="view-notebook" class="view-section" aria-label="错题本">
+      <div class="segment-control" id="notebookFilter">
+        <button class="segment-btn active" data-filter="all">全部</button>
+        <button class="segment-btn" data-filter="review">待复习</button>
+        <button class="segment-btn" data-filter="mastered">已掌握</button>
+      </div>
+
+      <div class="btn-row" style="margin-top:0;margin-bottom:14px;">
+        <button class="btn btn-primary btn-sm" id="openAddNoteBtn" type="button" style="flex:1;">+ 手动记一条</button>
+        <button class="btn btn-secondary btn-sm" id="toggleFlashcardBtn" type="button">闪卡自测</button>
+      </div>
+
+      <div id="flashcardStage" style="display:none;">
+        <div class="flashcard" id="flashcardBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="flashcard-side-tag" id="fcSideTag">正面 · 自测</span>
+            <span style="font-size:12px;color:var(--text-secondary);" id="fcCounter">1 / 1</span>
+          </div>
+          <div class="flashcard-body" id="fcBody"></div>
+          <div class="flashcard-hint" id="fcHint">轻点卡片查看地道表达与解析</div>
+        </div>
+        <div class="btn-row" style="margin-top:0;margin-bottom:16px;">
+          <button class="btn btn-subtle btn-sm" id="fcPrevBtn" type="button">上一张</button>
+          <button class="btn btn-secondary btn-sm" id="fcSpeakBtn" type="button">朗读</button>
+          <button class="btn btn-green btn-sm" id="fcMasterBtn" type="button" style="flex:1;">标记已掌握</button>
+          <button class="btn btn-subtle btn-sm" id="fcNextBtn" type="button">下一张</button>
+        </div>
+      </div>
+
+      <div id="notebookList"></div>
+    </section>
+
+    <!-- TAB 5: SETTINGS & BACKUP -->
+    <section id="view-settings" class="view-section" aria-label="设置">
+      <div class="section-label" style="margin-top:4px;">外观与显示</div>
+      <div class="ios-card" style="padding:12px;">
+        <div class="segment-control" id="themeControl" style="margin-bottom:0;">
+          <button class="segment-btn active" data-theme-opt="auto">跟随系统</button>
+          <button class="segment-btn" data-theme-opt="light">浅色模式</button>
+          <button class="segment-btn" data-theme-opt="dark">深色模式</button>
+        </div>
+      </div>
+
+      <div class="section-label">本地数据与备份</div>
+      <div class="ios-list">
+        <div class="ios-row">
+          <div>
+            <div class="ios-row-title">导出 JSON 备份</div>
+            <div class="ios-row-sub">保存错题本、自导视频与练习进度到手机文件</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="exportJsonBtn" type="button">导出</button>
+        </div>
+        <div class="ios-row">
+          <div>
+            <div class="ios-row-title">导入 JSON 恢复</div>
+            <div class="ios-row-sub">从之前的备份文件还原数据</div>
+          </div>
+          <button class="btn btn-subtle btn-sm" id="importJsonBtn" type="button">导入</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+        </div>
+        <div class="ios-row">
+          <div>
+            <div class="ios-row-title" style="color:var(--red);">清空本地数据</div>
+            <div class="ios-row-sub">重置错题本、自导视频和练习统计</div>
+          </div>
+          <button class="btn btn-danger btn-sm" id="resetDataBtn" type="button">清空</button>
+        </div>
+      </div>
+
+      <div class="section-label">离线与联网模式说明</div>
+      <div class="ios-list">
+        <div class="ios-row">
+          <div>
+            <div class="ios-row-title">内置离线语法规则</div>
+            <div class="ios-row-sub">断网照常检查中式英语、时态、主谓、冠词与拼写</div>
+          </div>
+          <span style="font-size:13px;font-weight:600;color:var(--blue);" id="ruleCountLabel">38 条规则</span>
+        </div>
+        <div class="ios-row">
+          <div>
+            <div class="ios-row-title">精选视频与精读库</div>
+            <div class="ios-row-sub">联网播 YouTube，断网照常看长难句与深词</div>
+          </div>
+          <span style="font-size:13px;font-weight:600;color:var(--purple);" id="videoCountLabel">6 集</span>
+        </div>
+        <div class="ios-row">
+          <div>
+            <div class="ios-row-title">奖励提示音效</div>
+            <div class="ios-row-sub">获得经验值、升级或领宝箱时播放轻快提示音</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="toggleSoundBtn" type="button">已开启</button>
+        </div>
+        <div class="ios-row">
+          <div>
+            <div class="ios-row-title">当前存储引擎</div>
+            <div class="ios-row-sub" id="storageEngineLabel">IndexedDB 本地持久化</div>
+          </div>
+          <span style="font-size:12px;color:var(--green);font-weight:600;">纯本地</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Bar (5 Native iOS Tabs) -->
+  <nav class="tab-bar" aria-label="主导航">
+    <div class="tab-bar-inner">
+      <button class="tab-btn active" data-tab="video" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span>每日视频</span>
+      </button>
+      <button class="tab-btn" data-tab="check" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+        <span>语法检查</span>
+      </button>
+      <button class="tab-btn" data-tab="practice" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span>每日练习</span>
+      </button>
+      <button class="tab-btn" data-tab="notebook" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span>错题本</span>
+      </button>
+      <button class="tab-btn" data-tab="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>设置</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Import Custom Video & Offline Transcript Extractor Modal -->
+  <div class="modal-backdrop" id="importVideoModal">
+    <div class="modal-sheet">
+      <h2 class="modal-title">导入视频 / 离线提取长难句与深词</h2>
+      <label class="field-label" for="customVideoUrl">YouTube 链接（可选，联网可播）</label>
+      <input id="customVideoUrl" class="text-input" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+      <label class="field-label" for="customVideoTitle">标题</label>
+      <input id="customVideoTitle" class="text-input" type="text" placeholder="例如：今日精听播客 / TED 片段" />
+      <label class="field-label" for="customTranscript">粘贴视频英文字幕或文章段落（自动提取长难句 & 深词）</label>
+      <textarea id="customTranscript" class="editor-box" style="min-height:110px;" placeholder="把 YouTube 字幕或任何英文段落粘贴到这里，离线自动挑出最值得精读的长难句和进阶词汇…"></textarea>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-subtle" id="cancelImportVideoBtn" type="button" style="flex:1;">取消</button>
+        <button class="btn btn-primary" id="confirmImportVideoBtn" type="button" style="flex:1;">提取并保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Note Modal -->
+  <div class="modal-backdrop" id="addNoteModal">
+    <div class="modal-sheet">
+      <h2 class="modal-title">添加到错题本 / 词块本</h2>
+      <label class="field-label" for="noteWrongInput">原句 / 词块 / 误用</label>
+      <input id="noteWrongInput" class="text-input" type="text" placeholder="例如：I very like coffee." />
+      <label class="field-label" for="noteRightInput">地道表达 / 释义</label>
+      <input id="noteRightInput" class="text-input" type="text" placeholder="例如：I really like coffee." />
+      <label class="field-label" for="noteExplainInput">中文笔记 / 结构解析</label>
+      <input id="noteExplainInput" class="text-input" type="text" placeholder="例如：very 不能直接修饰动词 like" />
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-subtle" id="cancelAddNoteBtn" type="button" style="flex:1;">取消</button>
+        <button class="btn btn-primary" id="confirmAddNoteBtn" type="button" style="flex:1;">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div class="modal-backdrop" id="confirmResetModal">
+    <div class="modal-sheet">
+      <h2 class="modal-title">确认清空本地数据？</h2>
+      <p style="font-size:14px;color:var(--text-secondary);margin:0 0 16px;line-height:1.5;">
+        这会清除所有错题收藏、自定义视频和练习进度。建议先点击「导出 JSON 备份」再清空。
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-subtle" id="cancelResetBtn" type="button" style="flex:1;">取消</button>
+        <button class="btn btn-danger" id="confirmResetBtn" type="button" style="flex:1;">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reward & Gamification Center Modal -->
+  <div class="modal-backdrop" id="rewardCenterModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 class="modal-title" style="margin:0;">成长与奖励中心</h2>
+        <button class="btn btn-subtle btn-xs" id="closeRewardCenterBtn" type="button">关闭</button>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:12px;">
+        <div class="stat-tile" style="background:var(--input-bg);">
+          <div class="stat-value" id="rcLevelVal" style="color:var(--orange);">Lv.1</div>
+          <div class="stat-label" id="rcRankLabel">启程学徒</div>
+        </div>
+        <div class="stat-tile" style="background:var(--input-bg);">
+          <div class="stat-value" id="rcCoinsVal" style="color:var(--blue);">0</div>
+          <div class="stat-label">可用金币</div>
+        </div>
+        <div class="stat-tile" style="background:var(--input-bg);">
+          <div class="stat-value" id="rcStreakVal" style="color:var(--green);">1 天</div>
+          <div class="stat-label">连续打卡</div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:8px;">今日每日任务（零点刷新）</div>
+      <div id="dailyQuestsList"></div>
+      <button class="btn btn-primary btn-sm" id="claimChestBtn" type="button" style="width:100%;margin-bottom:14px;">完成任意 2 项即可领取每日宝箱 (+60 XP · +25 币)</button>
+
+      <div class="section-label" style="margin-top:4px;">成就勋章墙</div>
+      <div class="badges-grid" id="badgesGrid"></div>
+
+      <div class="section-label" style="margin-top:4px;">金币自我奖励兑换屋</div>
+      <div id="rewardShopList"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input id="customRewardName" class="text-input" type="text" placeholder="添加你的现实奖励（如：买杯奶茶）" style="flex:1;" />
+        <input id="customRewardCost" class="text-input" type="number" min="10" step="10" value="60" style="width:76px;" />
+        <button class="btn btn-secondary btn-sm" id="addCustomRewardBtn" type="button">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+  <div class="xp-float" id="xpFloat"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. LOCAL STORAGE / INDEXEDDB PERSISTENCE
+         ========================================================= */
+      const DB_NAME = 'LexiCheckOfflineDB';
+      const STORE_NAME = 'appState';
+      const STATE_KEY = 'main';
+      const LS_KEY = 'lexicheck_offline_state_v2';
+
+      const DEFAULT_STATE = {
+        theme: 'auto',
+        stats: { done: 0, correct: 0 },
+        customVideos: [],
+        syncedVideos: [],
+        masteredPatterns: [],
+        soundOn: true,
+        rewards: {
+          xp: 0,
+          coins: 20,
+          streak: 1,
+          lastActiveDate: '',
+          combo: 0,
+          totalChecks: 0,
+          totalReads: 0,
+          dailyDate: '',
+          dailyProgress: { check: 0, practice: 0, study: 0, chestClaimed: false },
+          badges: [],
+          shop: [
+            { id: 'r1', name: '☕️ 奖励自己一杯喜欢的饮品', cost: 50, claimed: 0 },
+            { id: 'r2', name: '🎬 安心刷一集美剧或电影', cost: 80, claimed: 0 },
+            { id: 'r3', name: '🛍️ 买一个心仪的小礼物', cost: 200, claimed: 0 }
+          ]
+        },
+        notes: [
+          {
+            id: 'seed-1',
+            wrong: 'I very like learning English.',
+            right: 'I really like learning English.',
+            explain: '中式英语：very 通常修饰形容词/副词，修饰动词 like 要用 really 或 very much。',
+            category: '中式英语',
+            mastered: false,
+            createdAt: Date.now() - 86400000
+          },
+          {
+            id: 'seed-2',
+            wrong: 'She didn\'t went to the meeting.',
+            right: 'She didn\'t go to the meeting.',
+            explain: '助动词 didn\'t 后面必须跟动词原形，不能再用过去式 went。',
+            category: '主谓与时态',
+            mastered: false,
+            createdAt: Date.now() - 43200000
+          }
+        ]
+      };
+
+      let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      let useIndexedDB = false;
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function loadState() {
+        try {
+          const db = await openDB();
+          useIndexedDB = true;
+          const data = await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          if (data && typeof data === 'object') {
+            appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), data);
+            if (!Array.isArray(appState.customVideos)) appState.customVideos = [];
+            if (!Array.isArray(appState.syncedVideos)) appState.syncedVideos = [];
+            if (!Array.isArray(appState.masteredPatterns)) appState.masteredPatterns = [];
+            if (!appState.rewards || typeof appState.rewards !== 'object') {
+              appState.rewards = JSON.parse(JSON.stringify(DEFAULT_STATE.rewards));
+            }
+            if (!Array.isArray(appState.rewards.shop)) appState.rewards.shop = JSON.parse(JSON.stringify(DEFAULT_STATE.rewards.shop));
+            if (!Array.isArray(appState.rewards.badges)) appState.rewards.badges = [];
+            if (!appState.rewards.dailyProgress) appState.rewards.dailyProgress = { check: 0, practice: 0, study: 0, chestClaimed: false };
+          }
+          document.getElementById('storageEngineLabel').textContent = 'IndexedDB 本地持久化';
+          return;
+        } catch (_) {
+          useIndexedDB = false;
+        }
+
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+            if (!Array.isArray(appState.customVideos)) appState.customVideos = [];
+            if (!Array.isArray(appState.syncedVideos)) appState.syncedVideos = [];
+            if (!Array.isArray(appState.masteredPatterns)) appState.masteredPatterns = [];
+            if (!appState.rewards || typeof appState.rewards !== 'object') {
+              appState.rewards = JSON.parse(JSON.stringify(DEFAULT_STATE.rewards));
+            }
+            if (!Array.isArray(appState.rewards.shop)) appState.rewards.shop = JSON.parse(JSON.stringify(DEFAULT_STATE.rewards.shop));
+            if (!Array.isArray(appState.rewards.badges)) appState.rewards.badges = [];
+            if (!appState.rewards.dailyProgress) appState.rewards.dailyProgress = { check: 0, practice: 0, study: 0, chestClaimed: false };
+          }
+          document.getElementById('storageEngineLabel').textContent = 'localStorage 本地持久化';
+        } catch (_) {
+          document.getElementById('storageEngineLabel').textContent = '内存模式（预览环境）';
+        }
+      }
+
+      async function saveState() {
+        if (useIndexedDB) {
+          try {
+            const db = await openDB();
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(STORE_NAME, 'readwrite');
+              tx.objectStore(STORE_NAME).put(appState, STATE_KEY);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error);
+            });
+          } catch (_) {}
+        }
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(appState));
+        } catch (_) {}
+      }
+
+      /* =========================================================
+         2. CURATED REAL YOUTUBE VIDEOS + EXTRACTED SENTENCES & VOCAB
+         ========================================================= */
+      const CURATED_VIDEOS = [
+        {
+          id: 'R0JKCYZ8hng',
+          cat: 'science',
+          catLabel: '科学脑力',
+          duration: '4:45',
+          channel: 'TED-Ed',
+          title: 'How playing an instrument benefits your brain - Anita Collins',
+          url: 'https://www.youtube.com/watch?v=R0JKCYZ8hng',
+          sentences: [
+            {
+              en: 'Playing a musical instrument engages practically every area of the brain at once, especially the visual, auditory, and motor cortices.',
+              note: '结构拆解：动名词短语 Playing a musical instrument 作主语；practically 表示“几乎”；结尾用 especially 引出视觉、听觉、运动皮层三个核心名词。译：演奏乐器几乎同时调动大脑的每个区域，尤其是视觉、听觉和运动皮层。'
+            },
+            {
+              en: 'This recent research about the mental benefits of playing music has advanced our understanding of mental function, revealing the inner rhythms and complex interplay that make up the amazing orchestra of our brain.',
+              note: '结构拆解：主句 + 现在分词 revealing 作结果状语 + that 引导定语从句修饰 inner rhythms and complex interplay。非常地道的学术表达句型。'
+            }
+          ],
+          vocab: [
+            { word: 'enormous breakthroughs', meaning: '巨大突破（breakthrough 可数）' },
+            { word: 'simultaneously', meaning: 'adv. 同时地（替代 at the same time）' },
+            { word: 'intricate', meaning: 'adj. 错综复杂的、精细的' },
+            { word: 'interrelated', meaning: 'adj. 相互关联的' },
+            { word: 'executive function', meaning: '执行功能（规划、统筹与专注力）' },
+            { word: 'aesthetic', meaning: 'adj. 审美的、美学的' }
+          ]
+        },
+        {
+          id: 'xyQY8a-ng6g',
+          cat: 'science',
+          catLabel: '健康科学',
+          duration: '4:53',
+          channel: 'TED-Ed',
+          title: 'How the food you eat affects your brain - Mia Nacamulli',
+          url: 'https://www.youtube.com/watch?v=xyQY8a-ng6g',
+          sentences: [
+            {
+              en: 'While the human brain only makes up about 2% of our body weight, it uses up to 20% of our energy resources.',
+              note: '结构拆解：While 放句首表让步“尽管……”，配合 make up（占……比例）与 up to（高达）形成强烈数据对比，写作和演讲都极其好用。'
+            },
+            {
+              en: 'A diet with a range of foods helps maintain a balanced combination of brain messengers and keeps your mood from getting skewed in one direction or the other.',
+              note: '结构拆解：keep ... from doing（防止……发生）+ get skewed（变得失衡/偏向一边），母语者表达“保持情绪不跑偏”的绝佳用法。'
+            }
+          ],
+          vocab: [
+            { word: 'constituent', meaning: 'adj./n. 构成的；组成部分' },
+            { word: 'degenerative', meaning: 'adj. 退化性的（如退行性脑病）' },
+            { word: 'compromise', meaning: 'v. 损害、危及（compromise health）' },
+            { word: 'precursors', meaning: 'n. 前体、先驱物质' },
+            { word: 'susceptible to', meaning: 'phr. 易受……影响的' },
+            { word: 'skewed', meaning: 'adj. 失衡的、偏向一边的' }
+          ]
+        },
+        {
+          id: 'lXfEK8G8CUI',
+          cat: 'science',
+          catLabel: '硬核科普',
+          duration: '10:48',
+          channel: 'Kurzgesagt – In a Nutshell',
+          title: 'How The Immune System ACTUALLY Works – IMMUNE',
+          url: 'https://www.youtube.com/watch?v=lXfEK8G8CUI',
+          sentences: [
+            {
+              en: 'The human immune system is the most complex biological system we know, after the human brain, and yet most of us never learn how it works or what it is.',
+              note: '结构拆解：we know 是省略 that 的定语从句；and yet 引出强烈转折“然而”；结尾并列两个宾语从句 how it works or what it is。'
+            },
+            {
+              en: 'For you, the whole ordeal was a slight annoyance, while for millions of cells it was a desperate fight for life and death.',
+              note: '结构拆解：while 居中表示强烈对比“而……”；ordeal（煎熬/考验）与 slight annoyance（轻微烦扰）形成极强的叙事张力。'
+            }
+          ],
+          vocab: [
+            { word: 'onslaught', meaning: 'n. 猛烈攻击、大量涌来' },
+            { word: 'collateral damage', meaning: 'n. 附带损害、无辜波及' },
+            { word: 'overwhelm', meaning: 'v. 压垮、彻底淹没' },
+            { word: 'invigorated', meaning: 'adj. 精神振奋的、重获活力的' },
+            { word: 'saturate', meaning: 'v. 使饱和、彻底充满' },
+            { word: 'gain a foothold', meaning: 'phr. 站稳脚跟、立足' }
+          ]
+        },
+        {
+          id: 'eIho2S0ZahI',
+          cat: 'comm',
+          catLabel: '演讲沟通',
+          duration: '9:58',
+          channel: 'TED',
+          title: 'How to Speak So That People Want to Listen | Julian Treasure | TED',
+          url: 'https://www.youtube.com/watch?v=eIho2S0ZahI',
+          sentences: [
+            {
+              en: "It's very hard to listen to somebody if you know that you're being judged and found wanting at the same time.",
+              note: '结构拆解：形式主语 It\'s hard to do + if 条件句 + 现在进行被动语态 being judged；高阶习语 found wanting 意为“被挑出不足/被认为不够格”。'
+            },
+            {
+              en: 'What would the world be like if we were speaking powerfully to people who were listening consciously in environments which were actually fit for purpose?',
+              note: '结构拆解：虚拟语气 What would ... be like if ... + 两层定语从句嵌套（who were listening... / which were fit for purpose）。'
+            }
+          ],
+          vocab: [
+            { word: 'exhaustive', meaning: 'adj. 详尽无遗的、彻底的' },
+            { word: 'demeans', meaning: 'v. 贬低、拉低……的格调' },
+            { word: 'dogmatism', meaning: 'n. 教条主义、武断（把观点当事实）' },
+            { word: 'conflated', meaning: 'adj./v. 混为一谈的' },
+            { word: 'prosody', meaning: 'n. 说话的韵律、抑扬顿挫' },
+            { word: 'fit for purpose', meaning: 'phr. 切实合用的、名副其实的' }
+          ]
+        },
+        {
+          id: 'lg48Bi9DA54',
+          cat: 'comm',
+          catLabel: '心理沟通',
+          duration: '12:58',
+          channel: 'TEDx Talks',
+          title: 'The science behind dramatically better conversations | Charles Duhigg | TEDxManchester',
+          url: 'https://www.youtube.com/watch?v=lg48Bi9DA54',
+          sentences: [
+            {
+              en: "Within neurology and psychology, this insight has become so important that it's become known as the matching principle, which says that successful communication requires recognizing what kind of conversation is occurring and then matching each other.",
+              note: '结构拆解：so... that... 结果状语从句 + 非限制性定语从句 which says that... + requires 接两个并列动名词 recognizing... and matching...。'
+            },
+            {
+              en: "Instead of asking about the facts of someone's life, we should ask them how they feel about their life, because when we do, they tend to reveal to us who they really are.",
+              note: '结构拆解：Instead of 对比起手 + 宾语从句 how they feel... + because 从句内嵌时间状语 when we do（用 do 指代前文动词，避免重复）。'
+            }
+          ],
+          vocab: [
+            { word: 'intimidating', meaning: 'adj. 令人生畏的、让人发怵的' },
+            { word: 'empathize', meaning: 'v. 共情、感同身受' },
+            { word: 'legitimate', meaning: 'adj. 合理的、正当的' },
+            { word: 'reciprocal', meaning: 'adj. 相互的、互惠的' },
+            { word: 'bewildering', meaning: 'adj. 令人困惑不解的' },
+            { word: 'polarization', meaning: 'n. 两极分化、严重对立' }
+          ]
+        },
+        {
+          id: 'SVcsDDABEkM',
+          cat: 'tech',
+          catLabel: '科技文化',
+          duration: '13:32',
+          channel: 'Vox',
+          title: 'AI art, explained',
+          url: 'https://www.youtube.com/watch?v=SVcsDDABEkM',
+          sentences: [
+            {
+              en: 'These tools represent a massive cultural shift because they remove the requirement for technical labor from the process of image-making.',
+              note: '结构拆解：主句用抽象名词短语 a massive cultural shift 高度概括，because 从句用 remove A from B 精准解释技术变革的本质。'
+            },
+            {
+              en: 'What makes this technology so unique is that it enables any of us to direct the machine to imagine what we want to see.',
+              note: '结构拆解：What 引导主语从句 + is that 引导表语从句 + enable sb to do 嵌套，议论文和口语强调观点时的王牌句型。'
+            }
+          ],
+          vocab: [
+            { word: 'overstate', meaning: 'v. 夸大（impossible to overstate）' },
+            { word: 'leaps and bounds', meaning: 'phr. 突飞猛进' },
+            { word: 'barrier to entry', meaning: 'n. 进入门槛' },
+            { word: 'synthesize', meaning: 'v. 综合、合成' },
+            { word: 'latent space', meaning: 'n. 潜在空间（AI 核心概念）' },
+            { word: 'unresolved', meaning: 'adj. 未解决的、悬而未决的' }
+          ]
+        }
+      ];
+
+      /* =========================================================
+         3. OFFLINE COMPLEX SENTENCE & ADVANCED VOCAB EXTRACTOR
+         ========================================================= */
+      const BASIC_STOP_WORDS = new Set([
+        'the','and','for','that','with','this','from','have','they','will','would','there','their','what','about','which',
+        'when','make','like','time','just','know','take','people','into','year','your','good','some','could','them','other',
+        'than','then','look','only','come','over','think','also','back','after','work','first','well','even','want','because',
+        'these','give','most','very','much','more','many','been','being','were','have','having','doing','done','going','went',
+        'where','while','should','through','before','between','under','never','always','often','really','actually','something',
+        'anything','everything','nothing','someone','everyone','anyone','without','within','around','during','since','until',
+        'another','different','important','possible','probably','actually','basically','literally','getting','making','taking',
+        'looking','coming','talking','saying','thinking','trying','using','working','starting','learning','playing','watching'
+      ]);
+
+      function extractYoutubeId(url) {
+        if (!url) return '';
+        const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : '';
+      }
+
+      function offlineExtractFromTranscript(rawText) {
+        const cleaned = rawText.replace(/\[\d{2}:\d{2}:\d{2}\]/g, ' ').replace(/\s+/g, ' ').trim();
+        const rawSentences = cleaned.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.length > 20);
+
+        const clauseRe = /\b(although|though|whereas|while|because|which|whose|despite|however|therefore|moreover|whether|unless|whenever)\b/gi;
+        const scoredSentences = rawSentences.map(s => {
+          const words = s.split(/\s+/);
+          const clauses = s.match(clauseRe) || [];
+          const score = words.length + clauses.length * 6 + (s.includes(',') ? 3 : 0);
+          return { text: s, wordCount: words.length, clauses: [...new Set(clauses.map(c => c.toLowerCase()))], score };
+        }).filter(item => item.wordCount >= 12)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 4);
+
+        const sentences = scoredSentences.map(item => ({
+          en: item.text,
+          note: '离线结构分析：共 ' + item.wordCount + ' 词' +
+            (item.clauses.length ? '，包含核心连接/从句词：' + item.clauses.join(' / ') + '。建议先找主谓主干，再拆从句。' : '，属于高信息密度长句，建议停顿断句跟读。')
+        }));
+
+        if (!sentences.length && cleaned.length > 0) {
+          sentences.push({
+            en: cleaned.slice(0, 220),
+            note: '离线提取片段：建议分段朗读并检查核心动词搭配。'
+          });
+        }
+
+        // Extract advanced / long words
+        const wordMatches = cleaned.match(/\b[a-zA-Z]{7,}\b/g) || [];
+        const freq = {};
+        const suffixBonus = /(tion|sion|ment|ity|ous|ive|able|ible|ize|ise|ology|ance|ence|ship|ary|ory)$/i;
+        wordMatches.forEach(w => {
+          const lw = w.toLowerCase();
+          if (BASIC_STOP_WORDS.has(lw)) return;
+          if (!freq[lw]) freq[lw] = { word: lw, score: lw.length + (suffixBonus.test(lw) ? 4 : 0), count: 0 };
+          freq[lw].count += 1;
+        });
+
+        const vocab = Object.values(freq)
+          .sort((a, b) => b.score - a.score || b.count - a.count)
+          .slice(0, 8)
+          .map(v => ({
+            word: v.word,
+            meaning: '高阶词（文中出现 ' + v.count + ' 次 · 点存入错题本可补充中文释义）'
+          }));
+
+        return { sentences, vocab };
+      }
+
+      /* =========================================================
+         4. OFFLINE ENGLISH GRAMMAR ENGINE (38 RULES)
+         ========================================================= */
+      function preserveCase(original, replacement) {
+        if (!original || !replacement) return replacement;
+        if (original === original.toUpperCase() && original.length > 1) {
+          return replacement.toUpperCase();
+        }
+        if (original[0] === original[0].toUpperCase() && original[0] !== original[0].toLowerCase()) {
+          return replacement[0].toUpperCase() + replacement.slice(1);
+        }
+        return replacement;
+      }
+
+      const GRAMMAR_RULES = [
+        {
+          id: 'ch-very-like', cat: 'chinglish', label: '中式英语',
+          regex: /\bvery\s+(like|love|enjoy|miss|want|need|hate)\b/gi,
+          replace: (m, v) => preserveCase(m, 'really ' + v.toLowerCase()),
+          explain: 'very 一般修饰形容词或副词，修饰动词（like/love/enjoy 等）请用 really。'
+        },
+        {
+          id: 'ch-open-light', cat: 'chinglish', label: '中式英语',
+          regex: /\bopen\s+the\s+(light|lights|tv|computer|ac|air conditioner|fan|radio)\b/gi,
+          replace: (m, obj) => preserveCase(m, 'turn on the ' + obj.toLowerCase()),
+          explain: '打开电器/灯光英语不用 open，地道表达是 turn on。'
+        },
+        {
+          id: 'ch-close-light', cat: 'chinglish', label: '中式英语',
+          regex: /\bclose\s+the\s+(light|lights|tv|computer|ac|air conditioner|fan|radio)\b/gi,
+          replace: (m, obj) => preserveCase(m, 'turn off the ' + obj.toLowerCase()),
+          explain: '关闭电器/灯光英语不用 close，地道表达是 turn off。'
+        },
+        {
+          id: 'ch-go-to-home', cat: 'chinglish', label: '中式英语',
+          regex: /\b(go|went|going|come|came|get|got|return|returned)\s+to\s+(home|here|there|abroad)\b/gi,
+          replace: (m, v, place) => preserveCase(m, v.toLowerCase() + ' ' + place.toLowerCase()),
+          explain: 'home / here / there / abroad 作地点副词时，前面不加介词 to。'
+        },
+        {
+          id: 'ch-discuss-about', cat: 'chinglish', label: '中式英语',
+          regex: /\b(discuss|discussed|discussing|emphasize|emphasized|mention|mentioned)\s+about\b/gi,
+          replace: (m, v) => preserveCase(m, v.toLowerCase()),
+          explain: 'discuss / emphasize / mention 是及物动词，直接接宾语，不需要加 about。'
+        },
+        {
+          id: 'ch-marry-with', cat: 'chinglish', label: '中式英语',
+          regex: /\b(marry|married)\s+with\b/gi,
+          replace: (m, v) => preserveCase(m, v.toLowerCase() === 'married' ? 'married to' : 'marry'),
+          explain: '表示“和某人结婚”用 marry sb 或 be married to sb，不用 marry with。'
+        },
+        {
+          id: 'ch-return-back', cat: 'chinglish', label: '中式英语',
+          regex: /\b(return|returned|returning)\s+back\b/gi,
+          replace: (m, v) => preserveCase(m, v.toLowerCase()),
+          explain: 'return 本身就包含“回”的意思，后面加 back 属于语义重复。'
+        },
+        {
+          id: 'ch-repeat-again', cat: 'chinglish', label: '中式英语',
+          regex: /\b(repeat|repeated)\s+again\b/gi,
+          replace: (m, v) => preserveCase(m, v.toLowerCase()),
+          explain: 'repeat 已包含“再次”含义，无需再加 again。'
+        },
+        {
+          id: 'ch-although-but', cat: 'chinglish', label: '中式英语',
+          regex: /\b(although|though)\b([^.!?]{2,80}?),\s*\bbut\b/gi,
+          replace: (m, conj, mid) => conj + mid + ',',
+          explain: '英语中 although/though 和 but 不能连用，删去其中一个即可。'
+        },
+        {
+          id: 'ch-because-so', cat: 'chinglish', label: '中式英语',
+          regex: /\bbecause\b([^.!?]{2,80}?),\s*\bso\b/gi,
+          replace: (m, mid) => 'Because' + mid + ',',
+          explain: '英语中 because 和 so 不能在同一个句子里同时使用。'
+        },
+        {
+          id: 'ch-listen-music', cat: 'chinglish', label: '中式英语',
+          regex: /\b(listen|listened|listening)\s+(music|the radio|me|him|her|them|it)\b/gi,
+          replace: (m, v, obj) => preserveCase(m, v.toLowerCase() + ' to ' + obj.toLowerCase()),
+          explain: 'listen 是不及物动词，接听的对象时必须加上介词 to。'
+        },
+        {
+          id: 'ch-wait-sb', cat: 'chinglish', label: '中式英语',
+          regex: /\b(wait|waited|waiting)\s+(me|him|her|them|us|you|the bus|the train)\b/gi,
+          replace: (m, v, obj) => preserveCase(m, v.toLowerCase() + ' for ' + obj.toLowerCase()),
+          explain: '“等某人/某物”应使用固定搭配 wait for。'
+        },
+        {
+          id: 'ch-according-opinion', cat: 'chinglish', label: '中式英语',
+          regex: /\baccording to my opinion\b/gi,
+          replace: (m) => preserveCase(m, 'in my opinion'),
+          explain: '“在我看来”地道表达是 in my opinion，不用 according to my opinion。'
+        },
+        {
+          id: 'ch-how-to-say', cat: 'chinglish', label: '中式英语',
+          regex: /\bhow to say\b/gi,
+          replace: (m) => preserveCase(m, 'how do you say'),
+          explain: '完整问句不能直接用“How to say...”，应改为“How do you say...”。'
+        },
+        {
+          id: 'ch-uncountable', cat: 'chinglish', label: '不可数名词',
+          regex: /\b(informations|advices|equipments|furnitures|homeworks|knowledges|luggages|baggages)\b/gi,
+          replace: (m) => m.slice(0, -1),
+          explain: 'information / advice / equipment / furniture / homework 等在英语中是不可数名词，不能直接加 -s。'
+        },
+        {
+          id: 'gr-i-be', cat: 'grammar', label: '主谓一致',
+          regex: /\bI\s+(is|are)\b/g,
+          replace: () => 'I am',
+          explain: '第一人称单数 I 在一般现在时中搭配 am，而不是 is 或 are。'
+        },
+        {
+          id: 'gr-3sg-be', cat: 'grammar', label: '主谓一致',
+          regex: /\b(he|she|it)\s+(are|were)\b/gi,
+          replace: (m, s, b) => preserveCase(m, s.toLowerCase() + ' ' + (b.toLowerCase() === 'are' ? 'is' : 'was')),
+          explain: '第三人称单数 he / she / it 应搭配单数动词 is 或 was。'
+        },
+        {
+          id: 'gr-pl-be', cat: 'grammar', label: '主谓一致',
+          regex: /\b(they|we|you)\s+(is|was)\b/gi,
+          replace: (m, s, b) => preserveCase(m, s.toLowerCase() + ' ' + (b.toLowerCase() === 'is' ? 'are' : 'were')),
+          explain: '复数主语或 you 应搭配 are 或 were。'
+        },
+        {
+          id: 'gr-3sg-have', cat: 'grammar', label: '主谓一致',
+          regex: /\b(he|she|it)\s+(have|don't)\b/gi,
+          replace: (m, s, v) => preserveCase(m, s.toLowerCase() + ' ' + (v.toLowerCase() === 'have' ? 'has' : "doesn't")),
+          explain: '第三人称单数主语在一般现在时中应用 has 或 doesn\'t。'
+        },
+        {
+          id: 'gr-3sg-verb', cat: 'grammar', label: '第三人称单数',
+          regex: /\b(he|she|it)\s+(go|do|say|make|want|need|know|like|work|play|live|think|come|take|give|use|feel|try)\b/gi,
+          replace: (m, s, v) => {
+            const vl = v.toLowerCase();
+            const fixed = (vl === 'go' || vl === 'do') ? vl + 'es' : (vl === 'try' ? 'tries' : vl + 's');
+            return preserveCase(m, s.toLowerCase() + ' ' + fixed);
+          },
+          explain: '一般现在时中，第三人称单数主语（he/she/it）后面的实义动词需要加 -s 或 -es。'
+        },
+        {
+          id: 'gr-indef-pron', cat: 'grammar', label: '主谓一致',
+          regex: /\b(everyone|everybody|someone|somebody|nobody|anyone|anybody)\s+(are|were|have)\b/gi,
+          replace: (m, s, v) => {
+            const map = { are: 'is', were: 'was', have: 'has' };
+            return preserveCase(m, s.toLowerCase() + ' ' + map[v.toLowerCase()]);
+          },
+          explain: 'everyone / someone / nobody 等不定代词作主语时视为单数，动词用 is / was / has。'
+        },
+        {
+          id: 'gr-there-is-pl', cat: 'grammar', label: '主谓一致',
+          regex: /\bthere\s+is\s+(many|several|two|three|four|five|a lot of|some\s+\w+s)\b/gi,
+          replace: (m, rest) => preserveCase(m, 'there are ' + rest),
+          explain: 'there be 句型遵循就近原则，后面接复数名词或 many/several 时用 there are。'
+        },
+        {
+          id: 'gr-didnt-past', cat: 'grammar', label: '助动词后用原形',
+          regex: /\b(didn't|did not|doesn't|does not|don't|do not)\s+(went|ate|saw|did|came|wrote|knew|took|made|had|was|were|goes|has|likes|wants)\b/gi,
+          replace: (m, aux, v) => {
+            const baseMap = {
+              went: 'go', ate: 'eat', saw: 'see', did: 'do', came: 'come', wrote: 'write',
+              knew: 'know', took: 'take', made: 'make', had: 'have', was: 'be', were: 'be',
+              goes: 'go', has: 'have', likes: 'like', wants: 'want'
+            };
+            return preserveCase(m, aux.toLowerCase() + ' ' + (baseMap[v.toLowerCase()] || v));
+          },
+          explain: '助动词 do / does / did（及否定式）后面必须跟动词原形。'
+        },
+        {
+          id: 'gr-modal-verb', cat: 'grammar', label: '情态动词用法',
+          regex: /\b(can|could|will|would|should|must|may|might)\s+(to\s+\w+|goes|has|went|did|was|were)\b/gi,
+          replace: (m, mod, v) => {
+            const vl = v.toLowerCase();
+            if (vl.startsWith('to ')) return preserveCase(m, mod.toLowerCase() + ' ' + vl.slice(3));
+            const baseMap = { goes: 'go', has: 'have', went: 'go', did: 'do', was: 'be', were: 'be' };
+            return preserveCase(m, mod.toLowerCase() + ' ' + (baseMap[vl] || vl));
+          },
+          explain: '情态动词（can / will / should / must 等）后直接加动词原形，不加 to，也不用过去式/单三。'
+        },
+        {
+          id: 'gr-have-past', cat: 'grammar', label: '完成时过去分词',
+          regex: /\b(have|has|had)\s+(went|ate|saw|did|wrote|took|spoke|broke|chose|drove|fell|flew|forgot|gave|grew|knew|ran|rang|sang|swam)\b/gi,
+          replace: (m, aux, v) => {
+            const ppMap = {
+              went: 'gone', ate: 'eaten', saw: 'seen', did: 'done', wrote: 'written', took: 'taken',
+              spoke: 'spoken', broke: 'broken', chose: 'chosen', drove: 'driven', fell: 'fallen',
+              flew: 'flown', forgot: 'forgotten', gave: 'given', grew: 'grown', knew: 'known',
+              ran: 'run', rang: 'rung', sang: 'sung', swam: 'swum'
+            };
+            return preserveCase(m, aux.toLowerCase() + ' ' + (ppMap[v.toLowerCase()] || v));
+          },
+          explain: '完成时（have / has / had）后面需要用动词的过去分词形式，而不是一般过去式。'
+        },
+        {
+          id: 'art-a-vowel', cat: 'article', label: '冠词 a/an',
+          regex: /\ba\s+(hour|honest|honor|honour|heir|[aeiou]\w*)\b/gi,
+          filter: (m, w) => !/^(uni|use|usu|eur|one|once|ufo)/i.test(w),
+          replace: (m, w) => preserveCase(m, 'an ' + w),
+          explain: '后面单词以元音音素开头，不定冠词应使用 an 而不是 a。'
+        },
+        {
+          id: 'art-an-cons', cat: 'article', label: '冠词 a/an',
+          regex: /\ban\s+(university|user|useful|usual|european|one|unit|uniform|[bcdfgjklmnpqrstvwxyz]\w*)\b/gi,
+          filter: (m, w) => !/^(hour|honest|honor|honour|heir|mba|mp3|html|xray)/i.test(w),
+          replace: (m, w) => preserveCase(m, 'a ' + w),
+          explain: '后面单词以辅音音素开头（例如 university 读作 /juː/），不定冠词应使用 a。'
+        },
+        {
+          id: 'prep-good-in', cat: 'article', label: '介词搭配',
+          regex: /\bgood\s+in\s+(english|math|coding|singing|cooking|writing|speaking|sports|drawing)\b/gi,
+          replace: (m, subj) => preserveCase(m, 'good at ' + subj),
+          explain: '表示“擅长某事”固定搭配为 be good at。'
+        },
+        {
+          id: 'prep-interested-on', cat: 'article', label: '介词搭配',
+          regex: /\binterested\s+(on|at|about)\b/gi,
+          replace: (m) => preserveCase(m, 'interested in'),
+          explain: '“对……感兴趣”固定搭配为 be interested in。'
+        },
+        {
+          id: 'prep-depend-in', cat: 'article', label: '介词搭配',
+          regex: /\b(depend|depends|depended|depending)\s+(in|at|of)\b/gi,
+          replace: (m, v) => preserveCase(m, v.toLowerCase() + ' on'),
+          explain: '“取决于/依赖”固定搭配为 depend on。'
+        },
+        {
+          id: 'prep-different-with', cat: 'article', label: '介词搭配',
+          regex: /\bdifferent\s+with\b/gi,
+          replace: (m) => preserveCase(m, 'different from'),
+          explain: '“与……不同”标准搭配为 different from，不用 different with。'
+        },
+        {
+          id: 'prep-look-forward', cat: 'article', label: '固定搭配',
+          regex: /\blook(ing)?\s+forward\s+to\s+(hear|see|meet|work|receive|talk|visit)\b/gi,
+          replace: (m, ing, v) => {
+            const gerund = { hear: 'hearing', see: 'seeing', meet: 'meeting', work: 'working', receive: 'receiving', talk: 'talking', visit: 'visiting' };
+            return preserveCase(m, 'look' + (ing || '') + ' forward to ' + gerund[v.toLowerCase()]);
+          },
+          explain: 'look forward to 中的 to 是介词，后面接动词时必须用 -ing 动名词形式。'
+        },
+        {
+          id: 'prep-suggest-to', cat: 'article', label: '动词搭配',
+          regex: /\bsuggest(ed|s)?\s+(me|him|her|us|them|you)\s+to\b/gi,
+          replace: (m, suf, obj) => preserveCase(m, 'suggest' + (suf || '') + ' that ' + ({ me: 'I', him: 'he', her: 'she', us: 'we', them: 'they', you: 'you' }[obj.toLowerCase()] || obj)),
+          explain: '英语里没有 suggest sb to do，应改为 suggest doing 或 suggest that sb (should) do。'
+        },
+        {
+          id: 'prep-make-to', cat: 'article', label: '使役动词',
+          regex: /\b(make|made|let)\s+(me|him|her|us|them|you)\s+to\s+(\w+)\b/gi,
+          replace: (m, v, obj, act) => preserveCase(m, v.toLowerCase() + ' ' + obj.toLowerCase() + ' ' + act.toLowerCase()),
+          explain: '使役动词 make / let 后面接“宾语 + 动词原形”，不加 to。'
+        },
+        {
+          id: 'prep-time-weekday', cat: 'article', label: '时间介词',
+          regex: /\bin\s+(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/gi,
+          replace: (m, d) => preserveCase(m, 'on ' + d[0].toUpperCase() + d.slice(1).toLowerCase()),
+          explain: '具体到星期几前面用介词 on，不用 in。'
+        },
+        {
+          id: 'sp-alot', cat: 'spelling', label: '拼写错误',
+          regex: /\balot\b/gi,
+          replace: (m) => preserveCase(m, 'a lot'),
+          explain: 'a lot 是两个词，中间必须有空格。'
+        },
+        {
+          id: 'sp-common', cat: 'spelling', label: '拼写错误',
+          regex: /\b(definately|recieve|seperate|untill|occured|tommorrow|grammer|accomodate|enviroment|goverment|becuase|teh|wierd|freind|beleive)\b/gi,
+          replace: (m) => {
+            const map = {
+              definately: 'definitely', recieve: 'receive', seperate: 'separate', untill: 'until',
+              occured: 'occurred', tommorrow: 'tomorrow', grammer: 'grammar', accomodate: 'accommodate',
+              enviroment: 'environment', goverment: 'government', becuase: 'because', teh: 'the',
+              wierd: 'weird', freind: 'friend', beleive: 'believe'
+            };
+            return preserveCase(m, map[m.toLowerCase()] || m);
+          },
+          explain: '高频易拼错单词，已自动给出标准拼写。'
+        },
+        {
+          id: 'sp-could-of', cat: 'spelling', label: '易混词',
+          regex: /\b(could|would|should|must|might)\s+of\b/gi,
+          replace: (m, mod) => preserveCase(m, mod.toLowerCase() + ' have'),
+          explain: '口语缩略 could\'ve 容易听成 could of，书面正确写法是 could / would / should have。'
+        },
+        {
+          id: 'sp-double-comp', cat: 'spelling', label: '双重比较级',
+          regex: /\b(more\s+better|more\s+faster|more\s+easier|most\s+best)\b/gi,
+          replace: (m) => preserveCase(m, m.split(/\s+/)[1].toLowerCase()),
+          explain: 'better / faster / easier / best 本身已经是比较级或最高级，不需要再加 more 或 most。'
+        },
+        {
+          id: 'st-lower-i', cat: 'style', label: '大小写规范',
+          regex: /(^|[\s("'])i(?=$|[\s.,!?;:'")])/g,
+          replace: (m, pre) => pre + 'I',
+          explain: '英语中第一人称代词 I 无论在句中何处都必须大写。'
+        },
+        {
+          id: 'st-dup-word', cat: 'style', label: '重复单词',
+          regex: /\b([a-zA-Z]+)\s+\1\b/gi,
+          replace: (m, w) => w,
+          explain: '检测到连续重复的相同单词，建议删除多余的一个。'
+        },
+        {
+          id: 'st-space-punct', cat: 'style', label: '标点格式',
+          regex: /\s+([,.;!?])/g,
+          replace: (m, p) => p,
+          explain: '英文标点符号前面不应有空格。'
+        },
+        {
+          id: 'st-wordy', cat: 'style', label: '地道精简',
+          regex: /\b(in order to|due to the fact that|at this point in time)\b/gi,
+          replace: (m) => {
+            const map = { 'in order to': 'to', 'due to the fact that': 'because', 'at this point in time': 'now' };
+            return preserveCase(m, map[m.toLowerCase()]);
+          },
+          explain: '原表达略显冗长，替换为更简洁地道的写法会让句子更有力。'
+        },
+        {
+          id: 'adv-obj-q-order', cat: 'grammar', label: '疑问/宾语从句语序',
+          regex: /(know|tell me|wonder|ask)\s+(where|what|who|when|why|how)\s+(is|are|was|were)\s+(he|she|it|they|you|your name|the station)/gi,
+          replace: (m, v, wh, be, subj) => preserveCase(m, v.toLowerCase() + ' ' + wh.toLowerCase() + ' ' + subj.toLowerCase() + ' ' + be.toLowerCase()),
+          explain: "宾语从句必须用陈述语序（主语在动词前），例如 I don't know where he is，不能说 where is he。"
+        },
+        {
+          id: 'adv-inversion-never', cat: 'grammar', label: '倒装句语序',
+          regex: /Never\s+(I|he|she|we|they)\s+(have|has|had|did|will)/g,
+          replace: (m, subj, aux) => 'Never ' + aux + ' ' + (subj === 'I' ? 'I' : subj.toLowerCase()),
+          explain: '否定副词 Never 放句首强调时需部分倒装，助动词提前到主语之前（如 Never have I...）。'
+        },
+        {
+          id: 'adv-passive-intrans', cat: 'grammar', label: '被动语态误用',
+          regex: /(was|were|is|are)\s+(happened|occurred|appeared|disappeared|died|consisted)/gi,
+          replace: (m, be, v) => preserveCase(m, v.toLowerCase()),
+          explain: 'happen / occur / appear / die 等不及物动词没有被动语态，直接用主动形式即可。'
+        },
+        {
+          id: 'adv-subjunctive-were', cat: 'grammar', label: '虚拟语气',
+          regex: /if\s+I\s+was\s+you/gi,
+          replace: (m) => preserveCase(m, 'if I were you'),
+          explain: '与现在事实相反的虚拟条件句中，be 动词标准写法统一用 were（If I were you）。'
+        },
+        {
+          id: 'adv-wish-can', cat: 'grammar', label: '虚拟语气',
+          regex: /I\s+wish\s+I\s+can/gi,
+          replace: (m) => preserveCase(m, 'I wish I could'),
+          explain: 'wish 后的宾语从句表虚拟愿望，情态动词需退一步用过去式 could。'
+        }
+      ];
+
+      document.getElementById('ruleCountLabel').textContent = GRAMMAR_RULES.length + ' 条规则';
+
+      function analyzeText(text) {
+        const matches = [];
+        for (const rule of GRAMMAR_RULES) {
+          rule.regex.lastIndex = 0;
+          let m;
+          while ((m = rule.regex.exec(text)) !== null) {
+            if (rule.filter && !rule.filter(...m)) continue;
+            const original = m[0];
+            const replacement = rule.replace(...m);
+            if (original === replacement) continue;
+            matches.push({
+              ruleId: rule.id,
+              cat: rule.cat,
+              label: rule.label,
+              start: m.index,
+              end: m.index + original.length,
+              original,
+              replacement,
+              explain: rule.explain
+            });
+          }
+        }
+
+        const capRe = /(?:^|[.!?]\s+)([a-z])/g;
+        let cm;
+        while ((cm = capRe.exec(text)) !== null) {
+          const idx = cm.index + cm[0].length - 1;
+          const ch = cm[1];
+          matches.push({
+            ruleId: 'st-cap-start',
+            cat: 'style',
+            label: '句首大写',
+            start: idx,
+            end: idx + 1,
+            original: ch,
+            replacement: ch.toUpperCase(),
+            explain: '英文句子首字母需要大写。'
+          });
+        }
+
+        matches.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+        const deduped = [];
+        let lastEnd = -1;
+        for (const item of matches) {
+          if (item.start >= lastEnd) {
+            deduped.push(item);
+            lastEnd = item.end;
+          }
+        }
+        return deduped;
+      }
+
+      /* =========================================================
+         5. BUILT-IN OFFLINE PRACTICE DRILLS
+         ========================================================= */
+      const PRACTICE_BANK = [
+        {
+          id: 'p1', cat: 'chinglish', tag: '中式英语',
+          wrong: 'I very like listening music before sleep.',
+          options: [
+            'I really like listening to music before sleep.',
+            'I very like listening to music before sleep.',
+            'I really like listen music before sleep.'
+          ],
+          answer: 0,
+          explain: '修饰动词 like 要用 really；listen 后接对象必须加介词 to。'
+        },
+        {
+          id: 'p2', cat: 'chinglish', tag: '中式英语',
+          wrong: 'Please open the light, it is too dark here.',
+          options: [
+            'Please open the lights, it is too dark here.',
+            'Please turn on the light, it is too dark here.',
+            'Please start the light, it is too dark here.'
+          ],
+          answer: 1,
+          explain: '开关灯和电器固定用 turn on / turn off，不用 open / close。'
+        },
+        {
+          id: 'p3', cat: 'chinglish', tag: '中式英语',
+          wrong: 'Although it rained heavily, but we still went out.',
+          options: [
+            'Although it rained heavily, we still went out.',
+            'Although it rained heavily, so we still went out.',
+            'Because it rained heavily, but we still went out.'
+          ],
+          answer: 0,
+          explain: '英语里 although 和 but 不可连用，去掉 but 即可。'
+        },
+        {
+          id: 'p4', cat: 'chinglish', tag: '中式英语',
+          wrong: 'Let us discuss about this plan tomorrow.',
+          options: [
+            'Let us discuss on this plan tomorrow.',
+            'Let us discuss this plan tomorrow.',
+            'Let us to discuss this plan tomorrow.'
+          ],
+          answer: 1,
+          explain: 'discuss 是及物动词，直接加宾语，不加 about。'
+        },
+        {
+          id: 'p5', cat: 'tense', tag: '主谓与时态',
+          wrong: 'She didn\'t went to the office yesterday.',
+          options: [
+            'She didn\'t goes to the office yesterday.',
+            'She doesn\'t went to the office yesterday.',
+            'She didn\'t go to the office yesterday.'
+          ],
+          answer: 2,
+          explain: '助动词 didn\'t 后必须接动词原形 go。'
+        },
+        {
+          id: 'p6', cat: 'tense', tag: '主谓与时态',
+          wrong: 'Everyone in my team are very helpful.',
+          options: [
+            'Everyone in my team is very helpful.',
+            'Everyone in my team were very helpful.',
+            'Everyone in my team be very helpful.'
+          ],
+          answer: 0,
+          explain: 'everyone 是单数不定代词，作主语时谓语用单数 is。'
+        },
+        {
+          id: 'p7', cat: 'tense', tag: '主谓与时态',
+          wrong: 'He have went to Tokyo twice this year.',
+          options: [
+            'He has went to Tokyo twice this year.',
+            'He has gone to Tokyo twice this year.',
+            'He have gone to Tokyo twice this year.'
+          ],
+          answer: 1,
+          explain: '第三人称单数用 has，现在完成时需要过去分词 gone（went 是一般过去式）。'
+        },
+        {
+          id: 'p8', cat: 'tense', tag: '主谓与时态',
+          wrong: 'She can speaks three languages fluently.',
+          options: [
+            'She can speak three languages fluently.',
+            'She can to speak three languages fluently.',
+            'She can spoke three languages fluently.'
+          ],
+          answer: 0,
+          explain: '情态动词 can 后面直接跟动词原形 speak。'
+        },
+        {
+          id: 'p9', cat: 'prep', tag: '介词与冠词',
+          wrong: 'I look forward to hear from you soon.',
+          options: [
+            'I look forward to heard from you soon.',
+            'I look forward to hearing from you soon.',
+            'I look forward hearing from you soon.'
+          ],
+          answer: 1,
+          explain: 'look forward to 中 to 是介词，后接动词要用 -ing 形式 hearing。'
+        },
+        {
+          id: 'p10', cat: 'prep', tag: '介词与冠词',
+          wrong: 'He studied at an university for a hour.',
+          options: [
+            'He studied at a university for an hour.',
+            'He studied at an university for an hour.',
+            'He studied at a university for a hour.'
+          ],
+          answer: 0,
+          explain: 'university 以辅音音素 /j/ 开头用 a；hour 中 h 不发音，以元音音素开头用 an。'
+        },
+        {
+          id: 'p11', cat: 'prep', tag: '介词与冠词',
+          wrong: 'This result is different with what I expected.',
+          options: [
+            'This result is different in what I expected.',
+            'This result is different from what I expected.',
+            'This result is different of what I expected.'
+          ],
+          answer: 1,
+          explain: '“与……不同”固定搭配是 different from。'
+        },
+        {
+          id: 'p12', cat: 'prep', tag: '介词与冠词',
+          wrong: 'My manager suggested me to update the report.',
+          options: [
+            'My manager suggested that I update the report.',
+            'My manager suggested me updating the report.',
+            'My manager suggest me to update the report.'
+          ],
+          answer: 0,
+          explain: 'suggest 不能接 sb to do，正确结构为 suggest doing 或 suggest that sb (should) do。'
+        },
+        {
+          id: 'p13', cat: 'advanced', tag: '倒装句',
+          wrong: 'Never I have seen such a breathtaking sunset.',
+          options: [
+            'Never have I seen such a breathtaking sunset.',
+            'Never I had seen such a breathtaking sunset.',
+            'Never did I seen such a breathtaking sunset.'
+          ],
+          answer: 0,
+          explain: '否定副词 Never 放句首强调时，必须使用部分倒装：助动词 have 提到主语 I 前面。'
+        },
+        {
+          id: 'p14', cat: 'advanced', tag: '被动语态',
+          wrong: 'A serious accident was happened on the highway.',
+          options: [
+            'A serious accident is happened on the highway.',
+            'A serious accident happened on the highway.',
+            'A serious accident was happening on the highway.'
+          ],
+          answer: 1,
+          explain: 'happen 是不及物动词，没有被动语态，直接用一般过去时 happened。'
+        },
+        {
+          id: 'p15', cat: 'advanced', tag: '疑问句语序',
+          wrong: 'Could you tell me where is the nearest subway station?',
+          options: [
+            'Could you tell me where the nearest subway station is?',
+            'Could you tell me where does the nearest subway station?',
+            'Could you tell me is where the nearest subway station?'
+          ],
+          answer: 0,
+          explain: '礼貌问句 Could you tell me 后接的是宾语从句，必须用陈述语序（主语 + is）。'
+        },
+        {
+          id: 'p16', cat: 'advanced', tag: '虚拟语气',
+          wrong: 'I wish I can speak English like a native speaker.',
+          options: [
+            'I wish I will speak English like a native speaker.',
+            'I wish I could speak English like a native speaker.',
+            'I wish I can spoke English like a native speaker.'
+          ],
+          answer: 1,
+          explain: 'wish 表达与现在相反的愿望，从句动词用过去式，can 需变为 could。'
+        },
+        {
+          id: 'p17', cat: 'advanced', tag: '非谓语分词',
+          wrong: 'Compare with last year, our team is much stronger.',
+          options: [
+            'Comparing with last year, our team is much stronger.',
+            'Compared with last year, our team is much stronger.',
+            'To comparing with last year, our team is much stronger.'
+          ],
+          answer: 1,
+          explain: 'our team 与 compare 是被动关系（被拿来比较），句首状语用过去分词 Compared with。'
+        },
+        {
+          id: 'p18', cat: 'advanced', tag: '强调句',
+          wrong: 'It was her calm attitude what saved the whole meeting.',
+          options: [
+            'It was her calm attitude that saved the whole meeting.',
+            'It was her calm attitude which saved the whole meeting.',
+            'It was her calm attitude who saved the whole meeting.'
+          ],
+          answer: 0,
+          explain: '英语强调句固定结构为 It is/was + 被强调部分 + that/who ...，不能用 what。'
+        }
+      ];
+
+      const SAMPLES = {
+        chinglish: "i very like learning English. Although it is hard, but i try to listen music every day and go to home early to practice.",
+        email: "Hi team, I look forward to hear from you in Monday. We should discuss about the informations and make him to check the grammer.",
+        daily: "She didn't went to the park because she have alot of homeworks. Everyone are waiting her at an university.",
+        clean: "I really enjoy practicing English every morning. Consistency makes a huge difference over time."
+      };
+
+      /* =========================================================
+         6. UI HELPERS & NAVIGATION
+         ========================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function speakText(text) {
+        if (!text || !text.trim()) {
+          showToast('请先输入英文内容');
+          return;
+        }
+        if (!('speechSynthesis' in window)) {
+          showToast('当前环境不支持语音朗读');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = 0.95;
+          window.speechSynthesis.speak(utter);
+          showToast('正在朗读英文…');
+        } catch (_) {
+          showToast('无法启动语音朗读');
+        }
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('已复制到剪贴板');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已复制到剪贴板');
+        } catch (_) {
+          showToast('复制失败，请手动长按复制');
+        }
+        document.body.removeChild(ta);
+      }
+
+      const TAB_META = {
+        video: { title: '每日视频', sub: '联网看真实视频 · 断网精读长难句与深词' },
+        check: { title: '语法检查', sub: '100% 本地离线引擎 · iPhone 适配' },
+        practice: { title: '每日练习', sub: '高频语法纠错与中式英语对比' },
+        notebook: { title: '错题本', sub: '错题与视频词块 · 随时离线闪卡' },
+        settings: { title: '设置与备份', sub: '纯本地存储 · 支持 JSON 迁移' }
+      };
+
+      function switchTab(tab) {
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.toggle('active', sec.id === 'view-' + tab);
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        const meta = TAB_META[tab];
+        document.getElementById('headerTitle').textContent = meta.title;
+        document.getElementById('headerSubtitle').textContent = meta.sub;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (tab === 'notebook') renderNotebook();
+        if (tab === 'practice') { updatePracticeStats(); renderPatterns(); }
+        if (tab === 'video') renderVideoView();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      /* =========================================================
+         7. TAB 1: DAILY VIDEO + EXTRACTOR LOGIC
+         ========================================================= */
+      let videoCatFilter = 'all';
+      let currentVideoIdx = Math.floor(Date.now() / 86400000) % CURATED_VIDEOS.length;
+
+      function getAllVideos() {
+        const seen = new Set();
+        const merged = [];
+        [...(appState.customVideos || []), ...(appState.syncedVideos || []), ...CURATED_VIDEOS].forEach(v => {
+          if (v && v.id && !seen.has(v.id)) {
+            seen.add(v.id);
+            merged.push(v);
+          }
+        });
+        return merged;
+      }
+
+      async function syncRemoteVideos(silent) {
+        if (!navigator.onLine || !window.location || !/^https?:$/.test(window.location.protocol)) {
+          if (!silent) showToast('当前为离线或本地预览模式');
+          return;
+        }
+        try {
+          const resp = await fetch('./videos.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          if (data && Array.isArray(data.videos) && data.videos.length) {
+            appState.syncedVideos = data.videos;
+            saveState();
+            renderVideoView();
+            if (!silent) showToast('已同步最新片库，共 ' + getAllVideos().length + ' 集');
+          }
+        } catch (_) {
+          if (!silent) showToast('未检测到云端 videos.json，已使用本地片库');
+        }
+      }
+
+      function getFilteredVideos() {
+        const all = getAllVideos();
+        if (videoCatFilter === 'all') return all;
+        return all.filter(v => v.cat === videoCatFilter);
+      }
+
+      function renderVideoView() {
+        const list = getFilteredVideos();
+        document.getElementById('videoCountLabel').textContent = getAllVideos().length + ' 集';
+        const playerSlot = document.getElementById('videoPlayerSlot');
+        const sentencesEl = document.getElementById('videoSentencesList');
+        const vocabEl = document.getElementById('videoVocabGrid');
+
+        if (!list.length) {
+          document.getElementById('videoBadge').textContent = '我的导入';
+          document.getElementById('videoIndexLabel').textContent = '0 / 0';
+          playerSlot.innerHTML = '<div class="video-offline-banner"><div style="font-size:14px;color:var(--text-secondary);">还没有导入自定义视频，点击下方「+ 导入提取」粘贴 YouTube 链接或英文字幕即可自动拆解长难句和深词。</div></div>';
+          document.getElementById('videoTitle').textContent = '暂无自定义内容';
+          document.getElementById('videoMeta').textContent = '';
+          sentencesEl.innerHTML = '';
+          vocabEl.innerHTML = '';
+          return;
+        }
+
+        currentVideoIdx = ((currentVideoIdx % list.length) + list.length) % list.length;
+        const v = list[currentVideoIdx];
+
+        document.getElementById('videoBadge').textContent = (v.cat === 'custom' ? '我的导入' : '今日混合精选') + ' · ' + v.catLabel;
+        document.getElementById('videoIndexLabel').textContent = (currentVideoIdx + 1) + ' / ' + list.length;
+        document.getElementById('videoTitle').textContent = v.title;
+        document.getElementById('videoMeta').innerHTML =
+          '<span>频道：' + escapeHTML(v.channel) + '</span>' +
+          (v.duration ? '<span>· 时长 ' + escapeHTML(v.duration) + '</span>' : '');
+
+        const ytLink = document.getElementById('openYoutubeLink');
+        if (v.url) {
+          ytLink.href = v.url;
+          ytLink.style.display = 'inline-flex';
+        } else {
+          ytLink.style.display = 'none';
+        }
+
+        if (navigator.onLine && v.id && v.id.length === 11) {
+          playerSlot.innerHTML =
+            '<div class="video-cover-card" id="videoCoverPlayBtn" role="button" tabindex="0">' +
+              '<div class="play-circle">' +
+                '<svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>' +
+              '</div>' +
+              '<div style="font-size:15px;font-weight:600;">轻点加载 YouTube 原声视频</div>' +
+              '<div style="font-size:12px;opacity:0.78;">' + escapeHTML(v.channel) + (v.duration ? ' · ' + escapeHTML(v.duration) : '') + ' · 联网播放</div>' +
+            '</div>';
+          const coverBtn = document.getElementById('videoCoverPlayBtn');
+          if (coverBtn) {
+            coverBtn.addEventListener('click', () => {
+              playerSlot.innerHTML =
+                '<div class="video-frame-wrap">' +
+                  '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(v.id) + '?rel=0&autoplay=1" title="' + escapeHTML(v.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
+                '</div>';
+            });
+          }
+        } else {
+          playerSlot.innerHTML =
+            '<div class="video-offline-banner">' +
+              '<div style="font-size:15px;font-weight:600;margin-bottom:4px;">' + (navigator.onLine ? '纯文本精读模式' : '当前处于离线模式') + '</div>' +
+              '<div style="font-size:13px;color:var(--text-secondary);">' + (navigator.onLine ? '未绑定 YouTube 视频链接，已为你提取下方长难句与深词。' : '联网后可播放 YouTube 原片，下方长难句精析与高阶词块已完全离线就绪。') + '</div>' +
+            '</div>';
+        }
+
+        sentencesEl.innerHTML = (v.sentences || []).map((s, idx) => (
+          '<div class="sentence-card">' +
+            '<div class="issue-header">' +
+              '<span class="issue-badge badge-purple">长难句 ' + (idx + 1) + '</span>' +
+            '</div>' +
+            '<div class="sentence-en">' + escapeHTML(s.en) + '</div>' +
+            '<div class="sentence-note">' + escapeHTML(s.note) + '</div>' +
+            '<div class="issue-actions">' +
+              '<button class="btn btn-secondary btn-xs" data-vsent-speak="' + idx + '" type="button">朗读跟读</button>' +
+              '<button class="btn btn-green btn-xs" data-vsent-save="' + idx + '" type="button">存错题闪卡</button>' +
+              '<button class="btn btn-subtle btn-xs" data-vsent-copy="' + idx + '" type="button">复制句子</button>' +
+            '</div>' +
+          '</div>'
+        )).join('');
+
+        vocabEl.innerHTML = (v.vocab || []).map((item, idx) => (
+          '<div class="vocab-card">' +
+            '<div>' +
+              '<div class="vocab-word">' + escapeHTML(item.word) + '</div>' +
+              '<div class="vocab-meaning">' + escapeHTML(item.meaning) + '</div>' +
+            '</div>' +
+            '<div class="vocab-actions">' +
+              '<button class="btn btn-subtle btn-xs" data-vword-speak="' + idx + '" type="button">读</button>' +
+              '<button class="btn btn-secondary btn-xs" data-vword-save="' + idx + '" type="button" style="flex:1;">+ 闪卡</button>' +
+            '</div>' +
+          '</div>'
+        )).join('');
+      }
+
+      document.getElementById('videoCategoryChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        videoCatFilter = chip.dataset.vcat;
+        currentVideoIdx = 0;
+        document.querySelectorAll('#videoCategoryChips .chip').forEach(c => c.classList.toggle('active', c === chip));
+        renderVideoView();
+      });
+
+      document.getElementById('nextVideoBtn').addEventListener('click', () => {
+        currentVideoIdx += 1;
+        renderVideoView();
+      });
+
+      document.getElementById('videoSentencesList').addEventListener('click', (e) => {
+        const list = getFilteredVideos();
+        const v = list[currentVideoIdx];
+        if (!v) return;
+
+        const speakBtn = e.target.closest('[data-vsent-speak]');
+        if (speakBtn) {
+          const s = v.sentences[Number(speakBtn.dataset.vsentSpeak)];
+          if (s) speakText(s.en);
+          return;
+        }
+        const saveBtn = e.target.closest('[data-vsent-save]');
+        if (saveBtn) {
+          const s = v.sentences[Number(saveBtn.dataset.vsentSave)];
+          if (s) addNoteToNotebook('长难句复述：' + v.channel, s.en, s.note, '视频长难句');
+          return;
+        }
+        const copyBtn = e.target.closest('[data-vsent-copy]');
+        if (copyBtn) {
+          const s = v.sentences[Number(copyBtn.dataset.vsentCopy)];
+          if (s) copyText(s.en);
+        }
+      });
+
+      document.getElementById('videoVocabGrid').addEventListener('click', (e) => {
+        const list = getFilteredVideos();
+        const v = list[currentVideoIdx];
+        if (!v) return;
+
+        const speakBtn = e.target.closest('[data-vword-speak]');
+        if (speakBtn) {
+          const item = v.vocab[Number(speakBtn.dataset.vwordSpeak)];
+          if (item) speakText(item.word);
+          return;
+        }
+        const saveBtn = e.target.closest('[data-vword-save]');
+        if (saveBtn) {
+          const item = v.vocab[Number(saveBtn.dataset.vwordSave)];
+          if (item) addNoteToNotebook(item.word, item.meaning, '出自视频：' + v.title, '高阶新词');
+        }
+      });
+
+      // Custom Video / Transcript Extractor Modal
+      const importVideoModal = document.getElementById('importVideoModal');
+      document.getElementById('openImportVideoBtn').addEventListener('click', () => {
+        document.getElementById('customVideoUrl').value = '';
+        document.getElementById('customVideoTitle').value = '';
+        document.getElementById('customTranscript').value = '';
+        importVideoModal.classList.add('open');
+      });
+      document.getElementById('cancelImportVideoBtn').addEventListener('click', () => {
+        importVideoModal.classList.remove('open');
+      });
+      document.getElementById('confirmImportVideoBtn').addEventListener('click', () => {
+        const url = document.getElementById('customVideoUrl').value.trim();
+        const title = document.getElementById('customVideoTitle').value.trim();
+        const transcript = document.getElementById('customTranscript').value.trim();
+        if (!url && !transcript) {
+          showToast('请至少填写 YouTube 链接或粘贴英文字幕');
+          return;
+        }
+        const vid = extractYoutubeId(url);
+        const extracted = offlineExtractFromTranscript(transcript);
+        const newItem = {
+          id: vid || ('custom-' + Date.now()),
+          cat: 'custom',
+          catLabel: '自导精读',
+          duration: '',
+          channel: vid ? 'YouTube 自选' : '本地英文段落',
+          title: title || (vid ? '自定义 YouTube 学习视频' : '自定义长难句精读笔记'),
+          url: vid ? ('https://www.youtube.com/watch?v=' + vid) : '',
+          sentences: extracted.sentences,
+          vocab: extracted.vocab
+        };
+        appState.customVideos.unshift(newItem);
+        saveState();
+        importVideoModal.classList.remove('open');
+        videoCatFilter = 'custom';
+        currentVideoIdx = 0;
+        document.querySelectorAll('#videoCategoryChips .chip').forEach(c => {
+          c.classList.toggle('active', c.dataset.vcat === 'custom');
+        });
+        renderVideoView();
+        showToast('已提取 ' + extracted.sentences.length + ' 句长难句和 ' + extracted.vocab.length + ' 个高阶词');
+      });
+
+      /* =========================================================
+         8. TAB 2: GRAMMAR CHECKER LOGIC
+         ========================================================= */
+      const grammarInput = document.getElementById('grammarInput');
+      const wordStatsEl = document.getElementById('wordStats');
+      const resultContainer = document.getElementById('resultContainer');
+      const highlightedPreview = document.getElementById('highlightedPreview');
+      const issuesList = document.getElementById('issuesList');
+      let currentIssues = [];
+
+      function updateWordStats() {
+        const val = grammarInput.value.trim();
+        const words = val ? val.split(/\s+/).length : 0;
+        const sentences = val ? val.split(/[.!?]+/).filter(s => s.trim().length > 0).length : 0;
+        wordStatsEl.textContent = words + ' 词 · ' + sentences + ' 句';
+      }
+
+      grammarInput.addEventListener('input', updateWordStats);
+
+      document.getElementById('sampleChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        const key = chip.dataset.sample;
+        if (SAMPLES[key]) {
+          grammarInput.value = SAMPLES[key];
+          updateWordStats();
+          runGrammarCheck();
+        }
+      });
+
+      document.getElementById('clearInputBtn').addEventListener('click', () => {
+        grammarInput.value = '';
+        updateWordStats();
+        resultContainer.style.display = 'none';
+        currentIssues = [];
+        grammarInput.focus();
+      });
+
+      document.getElementById('speakInputBtn').addEventListener('click', () => {
+        speakText(grammarInput.value);
+      });
+
+      document.getElementById('checkGrammarBtn').addEventListener('click', runGrammarCheck);
+
+      function runGrammarCheck() {
+        const text = grammarInput.value;
+        if (!text.trim()) {
+          showToast('请先输入要检查的英文句子');
+          return;
+        }
+        currentIssues = analyzeText(text);
+        renderCheckResults(text, currentIssues);
+      }
+
+      function renderCheckResults(text, issues) {
+        resultContainer.style.display = 'block';
+
+        const scoreRing = document.getElementById('scoreRing');
+        const scoreTitle = document.getElementById('scoreTitle');
+        const scoreDesc = document.getElementById('scoreDesc');
+        const fixAllBtn = document.getElementById('fixAllBtn');
+        const issuesHeading = document.getElementById('issuesHeading');
+
+        const penalty = issues.reduce((sum, item) => sum + (item.cat === 'style' ? 6 : 12), 0);
+        const score = Math.max(20, 100 - penalty);
+        scoreRing.textContent = score;
+        scoreRing.className = 'score-ring ' + (score >= 85 ? 'score-good' : score >= 60 ? 'score-mid' : 'score-low');
+
+        if (issues.length === 0) {
+          scoreTitle.textContent = '语法自然清晰';
+          scoreDesc.textContent = '离线规则库未发现明显语法或拼写错误';
+          fixAllBtn.style.display = 'none';
+          issuesHeading.style.display = 'none';
+          highlightedPreview.innerHTML = escapeHTML(text);
+          issuesList.innerHTML = '';
+          return;
+        }
+
+        scoreTitle.textContent = '发现 ' + issues.length + ' 处可优化项';
+        scoreDesc.textContent = '轻点高亮词或下方卡片可逐项修正';
+        fixAllBtn.style.display = 'inline-flex';
+        issuesHeading.style.display = 'block';
+
+        let html = '';
+        let cursor = 0;
+        issues.forEach((item, idx) => {
+          html += escapeHTML(text.slice(cursor, item.start));
+          const cls = 'err-' + item.cat;
+          html += '<span class="err-mark ' + cls + '" data-issue-idx="' + idx + '">' + escapeHTML(text.slice(item.start, item.end)) + '</span>';
+          cursor = item.end;
+        });
+        html += escapeHTML(text.slice(cursor));
+        highlightedPreview.innerHTML = html;
+
+        issuesList.innerHTML = issues.map((item, idx) => {
+          const badgeCls = (item.cat === 'chinglish' || item.cat === 'grammar')
+            ? 'badge-red'
+            : (item.cat === 'style' ? 'badge-blue' : 'badge-orange');
+          return (
+            '<div class="issue-card cat-' + item.cat + '" id="issue-card-' + idx + '">' +
+              '<div class="issue-header">' +
+                '<span class="issue-badge ' + badgeCls + '">' + escapeHTML(item.label) + '</span>' +
+              '</div>' +
+              '<div class="diff-line">' +
+                '<span class="diff-wrong">' + escapeHTML(item.original) + '</span>' +
+                '<span class="diff-arrow">→</span>' +
+                '<span class="diff-right">' + escapeHTML(item.replacement) + '</span>' +
+              '</div>' +
+              '<div class="issue-explain">' + escapeHTML(item.explain) + '</div>' +
+              '<div class="issue-actions">' +
+                '<button class="btn btn-green btn-sm" data-apply-idx="' + idx + '" type="button">应用修正</button>' +
+                '<button class="btn btn-subtle btn-sm" data-save-idx="' + idx + '" type="button">存错题本</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      highlightedPreview.addEventListener('click', (e) => {
+        const mark = e.target.closest('.err-mark');
+        if (!mark) return;
+        const card = document.getElementById('issue-card-' + mark.dataset.issueIdx);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('pulse');
+          setTimeout(() => card.classList.remove('pulse'), 900);
+        }
+      });
+
+      issuesList.addEventListener('click', (e) => {
+        const applyBtn = e.target.closest('[data-apply-idx]');
+        if (applyBtn) {
+          const idx = Number(applyBtn.dataset.applyIdx);
+          const item = currentIssues[idx];
+          if (!item) return;
+          const t = grammarInput.value;
+          grammarInput.value = t.slice(0, item.start) + item.replacement + t.slice(item.end);
+          updateWordStats();
+          runGrammarCheck();
+          showToast('已应用修正');
+          return;
+        }
+        const saveBtn = e.target.closest('[data-save-idx]');
+        if (saveBtn) {
+          const idx = Number(saveBtn.dataset.saveIdx);
+          const item = currentIssues[idx];
+          if (!item) return;
+          addNoteToNotebook(item.original, item.replacement, item.explain, item.label);
+        }
+      });
+
+      document.getElementById('fixAllBtn').addEventListener('click', () => {
+        if (!currentIssues.length) return;
+        let t = grammarInput.value;
+        for (let i = currentIssues.length - 1; i >= 0; i--) {
+          const item = currentIssues[i];
+          t = t.slice(0, item.start) + item.replacement + t.slice(item.end);
+        }
+        grammarInput.value = t;
+        updateWordStats();
+        runGrammarCheck();
+        appState.rewards.totalChecks = (appState.rewards.totalChecks || 0) + 1;
+        grantReward(15, 5, '修正语法', 'check');
+        showToast('已全部修正');
+      });
+
+      document.getElementById('copyResultBtn').addEventListener('click', () => {
+        copyText(grammarInput.value);
+      });
+
+      /* =========================================================
+         9. TAB 3: NATIVE 10 PATTERNS (WITH PROGRESS BAR) & DRILLS
+         ========================================================= */
+      const NATIVE_PATTERNS = [
+        {
+          id: 'pat-inversion', num: 1, title: '倒装句', en: 'Inversion',
+          formula: '否定词/Only放句首 + 助动词(have/did/does) + 主语 + 动词',
+          examples: [
+            { en: 'Never have I seen a view as breathtaking as this.', zh: '我从未见过如此令人惊叹的景色。' },
+            { en: 'Not only does she speak fluently, but she also writes persuasively.', zh: '她不仅说得流利，写得也很有说服力。' }
+          ],
+          pitfallWrong: 'Never I have heard of this place.',
+          pitfallRight: 'Never have I heard of this place.',
+          tip: '口语和演讲里用来强烈强调情绪或递进，注意把助动词提到主语前。'
+        },
+        {
+          id: 'pat-passive', num: 2, title: '被动语态', en: 'Passive Voice',
+          formula: '主语 + be (随各种时态变化) + 过去分词 (V-ed/V-en)',
+          examples: [
+            { en: 'The report is being reviewed by the leadership team right now.', zh: '报告目前正在由管理层审核。' },
+            { en: 'Several key improvements have already been implemented.', zh: '几项关键改进已经落地实施。' }
+          ],
+          pitfallWrong: 'A strange thing was happened yesterday.',
+          pitfallRight: 'A strange thing happened yesterday.',
+          tip: 'happen / occur / die / appear 等不及物动词永远不用被动；强调动作承受者时再用被动。'
+        },
+        {
+          id: 'pat-question', num: 3, title: '疑问句与礼貌问句语序', en: 'Questions & Indirect Questions',
+          formula: '直接问：Wh- + 助动词 + 主语 ｜ 礼貌/宾语从句：Could you tell me + Wh- + 主语 + 动词',
+          examples: [
+            { en: 'Do you happen to know what time the train leaves?', zh: '你碰巧知道火车几点发车吗？' },
+            { en: "I'm not sure why he decided to turn down the offer.", zh: '我不确定他为什么决定拒绝这个录用通知。' }
+          ],
+          pitfallWrong: 'Could you tell me where is the exit?',
+          pitfallRight: 'Could you tell me where the exit is?',
+          tip: '母语者日常最常用的礼貌提问是间接问句，切记后面要用“主语在前”的陈述语序！'
+        },
+        {
+          id: 'pat-relative', num: 4, title: '定语从句', en: 'Relative Clauses',
+          formula: '名词 + (that/who/which) + 从句 ｜ 整句, which + 评价',
+          examples: [
+            { en: 'The book I finished last night completely changed my perspective.', zh: '我昨晚看完的那本书彻底改变了我的看法。（口语省略 that）' },
+            { en: 'He arrived twenty minutes early, which impressed everyone.', zh: '他提前二十分钟到了，这让所有人印象深刻。' }
+          ],
+          pitfallWrong: 'The movie which I watched it was amazing.',
+          pitfallRight: 'The movie I watched was amazing.',
+          tip: '从句里已经用 which/that 指代了宾语，千万不要在后面再多加一个 it。'
+        },
+        {
+          id: 'pat-noun', num: 5, title: '名词性从句', en: 'Noun Clauses',
+          formula: 'What / Whether / That + 完整句子（当成主语、宾语或表语）',
+          examples: [
+            { en: 'What really matters is how consistently you show up.', zh: '真正重要的是你能否持续坚持。' },
+            { en: 'Whether we launch on time depends on the final test.', zh: '我们能否按时上线取决于最终测试。' }
+          ],
+          pitfallWrong: 'That you said makes total sense.',
+          pitfallRight: 'What you said makes total sense.',
+          tip: '从句里缺“什么东西（宾语/主语）”时用 What；不缺成分、只陈述事实时用 That。'
+        },
+        {
+          id: 'pat-participle', num: 6, title: '非谓语与分词结构', en: 'Participle Clauses',
+          formula: 'V-ing (主动/伴随) / V-ed (被动/状态) , 主句',
+          examples: [
+            { en: 'Compared with last quarter, our efficiency has grown dramatically.', zh: '与上季度相比，我们的效率大幅提升。' },
+            { en: 'Feeling overwhelmed, she stepped outside for a breath of fresh air.', zh: '感到压力山大，她走到外面透了口气。' }
+          ],
+          pitfallWrong: 'Comparing with him, I still have a lot to learn.',
+          pitfallRight: 'Compared with him, I still have a lot to learn.',
+          tip: '分词的逻辑主语必须和主句主语一致：主动用 -ing，被动用 -ed。'
+        },
+        {
+          id: 'pat-subjunctive', num: 7, title: '虚拟语气与条件句', en: 'Conditionals & Subjunctive',
+          formula: 'If + 过去式, would + 原形 ｜ I wish + 过去式 / had done',
+          examples: [
+            { en: 'If I were in your shoes, I would take the opportunity.', zh: '如果我处在你的位置，我会抓住这个机会。' },
+            { en: 'I wish I had started practicing listening years ago.', zh: '真希望我几年前就开始练听力了。' }
+          ],
+          pitfallWrong: 'I wish I can speak effortlessly right now.',
+          pitfallRight: 'I wish I could speak effortlessly right now.',
+          tip: '虚拟语气的核心规律就是“时态往过去退一步”：对现在虚拟用过去式，对过去遗憾用 had done。'
+        },
+        {
+          id: 'pat-cleft', num: 8, title: '强调句', en: 'Cleft Sentences',
+          formula: 'It is/was + 被强调部分 + that/who + 其余部分',
+          examples: [
+            { en: 'It was her calm mindset that turned the whole situation around.', zh: '正是她冷静的心态扭转了整个局面。' },
+            { en: 'What I need right now is a solid eight hours of sleep.', zh: '我现在最需要的就是踏实睡上八小时。' }
+          ],
+          pitfallWrong: 'It was yesterday when I met him.',
+          pitfallRight: 'It was yesterday that I met him.',
+          tip: '检验强调句的方法：去掉 It is/was 和 that 后，剩下的词依然能组成完整句子。'
+        },
+        {
+          id: 'pat-adverbial', num: 9, title: '高阶逻辑状语从句', en: 'Contrast & Condition Clauses',
+          formula: 'While (对比/尽管) / Unless (除非) / As long as (只要) + 从句',
+          examples: [
+            { en: 'While the app works completely offline, it also supports daily videos online.', zh: '尽管这个软件完全离线可用，它也支持联网看每日视频。' },
+            { en: "You won't build real fluency unless you practice speaking out loud.", zh: '除非你大声开口练，否则很难真正流利。' }
+          ],
+          pitfallWrong: 'Although it is challenging, but it is worth doing.',
+          pitfallRight: 'Although it is challenging, it is worth doing.',
+          tip: 'Although / While 不能和 but 连用；Unless 本身含“如果不”，从句里不再加 not。'
+        },
+        {
+          id: 'pat-spoken', num: 10, title: '母语口语省略与高频句式', en: 'Spoken Ellipsis & Native Patterns',
+          formula: '省主语/助动词 (You coming?) ｜ The + 比较级..., the + 比较级...',
+          examples: [
+            { en: 'The more you immerse yourself, the faster your brain adapts.', zh: '你沉浸得越多，大脑适应得越快。' },
+            { en: 'Sounds like a plan. Mind if I join you?', zh: '听起来不错，介意我一起吗？（口语省略 It / Do you）' }
+          ],
+          pitfallWrong: 'More you practice, better you become.',
+          pitfallRight: 'The more you practice, the better you become.',
+          tip: '无字幕看美剧听不懂常常是因为母语者省掉了开头的 Do you / Are you / It，多听就会秒懂。'
+        }
+      ];
+
+      let openPatternId = 'pat-inversion';
+
+      function renderPatterns() {
+        const mastered = appState.masteredPatterns || [];
+        const total = NATIVE_PATTERNS.length;
+        const doneCount = NATIVE_PATTERNS.filter(p => mastered.includes(p.id)).length;
+        const pct = Math.round((doneCount / total) * 100);
+
+        document.getElementById('patternProgressPct').textContent = pct + '%';
+        document.getElementById('patternProgressFill').style.width = pct + '%';
+        document.getElementById('patternProgressCount').textContent = '已掌握 ' + doneCount + ' / ' + total + ' 个核心句型';
+
+        let stage = '阶段：筑基起步';
+        if (pct === 100) stage = '阶段：母语句型通关';
+        else if (pct >= 70) stage = '阶段：准母语骨架';
+        else if (pct >= 30) stage = '阶段：进阶表达';
+        document.getElementById('patternStageBadge').textContent = stage;
+
+        const listEl = document.getElementById('patternsList');
+        listEl.innerHTML = NATIVE_PATTERNS.map(p => {
+          const isDone = mastered.includes(p.id);
+          const isOpen = openPatternId === p.id;
+          return (
+            '<div class="pattern-card' + (isDone ? ' is-done' : '') + (isOpen ? ' open' : '') + '">' +
+              '<div class="pattern-head" data-pat-toggle="' + p.id + '">' +
+                '<div>' +
+                  '<div class="pattern-name">' + p.num + '. ' + escapeHTML(p.title) + '</div>' +
+                  '<div class="pattern-en">' + escapeHTML(p.en) + '</div>' +
+                '</div>' +
+                '<span class="issue-badge ' + (isDone ? 'badge-green' : 'badge-blue') + '">' + (isDone ? '已掌握' : (isOpen ? '收起' : '展开学习')) + '</span>' +
+              '</div>' +
+              '<div class="pattern-body">' +
+                '<div class="formula-box">公式：' + escapeHTML(p.formula) + '</div>' +
+                p.examples.map((ex, i) => (
+                  '<div class="example-box">' +
+                    '<div style="font-weight:600;margin-bottom:3px;">' + escapeHTML(ex.en) + '</div>' +
+                    '<div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">' + escapeHTML(ex.zh) + '</div>' +
+                    '<button class="btn btn-subtle btn-xs" data-pat-speak="' + p.id + ':' + i + '" type="button">朗读跟读</button>' +
+                  '</div>'
+                )).join('') +
+                '<div class="diff-line" style="margin-top:10px;">' +
+                  '<span class="diff-wrong">' + escapeHTML(p.pitfallWrong) + '</span>' +
+                  '<span class="diff-arrow">→</span>' +
+                  '<span class="diff-right">' + escapeHTML(p.pitfallRight) + '</span>' +
+                '</div>' +
+                '<div class="issue-explain">' + escapeHTML(p.tip) + '</div>' +
+                '<div class="issue-actions">' +
+                  '<button class="btn ' + (isDone ? 'btn-subtle' : 'btn-green') + ' btn-sm" data-pat-done="' + p.id + '" type="button" style="flex:1;">' + (isDone ? '取消已掌握' : '学会了 · 更新进度条') + '</button>' +
+                  '<button class="btn btn-secondary btn-sm" data-pat-save="' + p.id + '" type="button">存闪卡</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('practiceModeControl').addEventListener('click', (e) => {
+        const btn = e.target.closest('.segment-btn');
+        if (!btn) return;
+        const mode = btn.dataset.pmode;
+        document.querySelectorAll('#practiceModeControl .segment-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('patternsSubView').style.display = mode === 'patterns' ? 'block' : 'none';
+        document.getElementById('quizSubView').style.display = mode === 'quiz' ? 'block' : 'none';
+        if (mode === 'patterns') renderPatterns();
+        else updatePracticeStats();
+      });
+
+      document.getElementById('patternsList').addEventListener('click', (e) => {
+        const head = e.target.closest('[data-pat-toggle]');
+        if (head) {
+          const id = head.dataset.patToggle;
+          openPatternId = (openPatternId === id) ? '' : id;
+          renderPatterns();
+          return;
+        }
+        const speakBtn = e.target.closest('[data-pat-speak]');
+        if (speakBtn) {
+          const [pid, idx] = speakBtn.dataset.patSpeak.split(':');
+          const pat = NATIVE_PATTERNS.find(p => p.id === pid);
+          if (pat && pat.examples[Number(idx)]) speakText(pat.examples[Number(idx)].en);
+          return;
+        }
+        const doneBtn = e.target.closest('[data-pat-done]');
+        if (doneBtn) {
+          const id = doneBtn.dataset.patDone;
+          if (!Array.isArray(appState.masteredPatterns)) appState.masteredPatterns = [];
+          const i = appState.masteredPatterns.indexOf(id);
+          if (i >= 0) {
+            appState.masteredPatterns.splice(i, 1);
+            showToast('已移回未掌握');
+          } else {
+            appState.masteredPatterns.push(id);
+            grantReward(40, 15, '掌握核心句型', 'practice');
+            showToast('进度条已更新！');
+          }
+          saveState();
+          renderPatterns();
+          return;
+        }
+        const saveBtn = e.target.closest('[data-pat-save]');
+        if (saveBtn) {
+          const pat = NATIVE_PATTERNS.find(p => p.id === saveBtn.dataset.patSave);
+          if (pat) addNoteToNotebook(pat.pitfallWrong, pat.pitfallRight, pat.title + '：' + pat.tip, '母语句型');
+        }
+      });
+      let practiceFilter = 'all';
+      let practiceIndex = 0;
+      let currentQuizAnswered = false;
+
+      function getFilteredPractice() {
+        if (practiceFilter === 'all') return PRACTICE_BANK;
+        return PRACTICE_BANK.filter(q => q.cat === practiceFilter);
+      }
+
+      function updatePracticeStats() {
+        const done = appState.stats.done || 0;
+        const acc = done > 0 ? Math.round((appState.stats.correct / done) * 100) : 0;
+        document.getElementById('statDone').textContent = done;
+        document.getElementById('statAcc').textContent = acc + '%';
+        document.getElementById('statNotes').textContent = appState.notes.length;
+      }
+
+      function renderQuiz() {
+        const list = getFilteredPractice();
+        if (!list.length) return;
+        practiceIndex = practiceIndex % list.length;
+        const q = list[practiceIndex];
+        currentQuizAnswered = false;
+
+        document.getElementById('quizTag').textContent = q.tag;
+        document.getElementById('quizProgress').textContent = (practiceIndex + 1) + ' / ' + list.length;
+        document.getElementById('quizPrompt').textContent = '找错并选出正确句子：' + q.wrong;
+
+        const optsEl = document.getElementById('quizOptions');
+        optsEl.innerHTML = q.options.map((opt, idx) => (
+          '<button class="quiz-opt" data-opt-idx="' + idx + '" type="button">' + escapeHTML(opt) + '</button>'
+        )).join('');
+
+        const fb = document.getElementById('quizFeedback');
+        fb.className = 'quiz-feedback';
+        fb.textContent = '';
+        document.getElementById('quizNextRow').style.display = 'none';
+      }
+
+      document.getElementById('practiceFilterChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        practiceFilter = chip.dataset.cat;
+        practiceIndex = 0;
+        document.querySelectorAll('#practiceFilterChips .chip').forEach(c => {
+          c.classList.toggle('active', c === chip);
+        });
+        renderQuiz();
+      });
+
+      document.getElementById('quizOptions').addEventListener('click', (e) => {
+        const btn = e.target.closest('.quiz-opt');
+        if (!btn || currentQuizAnswered) return;
+        currentQuizAnswered = true;
+        const chosen = Number(btn.dataset.optIdx);
+        const list = getFilteredPractice();
+        const q = list[practiceIndex];
+        const isCorrect = chosen === q.answer;
+
+        appState.stats.done += 1;
+        if (isCorrect) {
+          appState.stats.correct += 1;
+          appState.rewards.combo = (appState.rewards.combo || 0) + 1;
+          const bonus = appState.rewards.combo >= 3 ? 10 : 0;
+          grantReward(20 + bonus, 8 + (bonus ? 4 : 0), appState.rewards.combo >= 3 ? appState.rewards.combo + '连击!' : '答对一题', 'practice');
+        } else {
+          appState.rewards.combo = 0;
+          grantReward(5, 2, '错题积累', 'practice');
+        }
+        saveState();
+        updatePracticeStats();
+
+        document.querySelectorAll('#quizOptions .quiz-opt').forEach((el, idx) => {
+          if (idx === q.answer) el.classList.add('correct');
+          else if (idx === chosen && !isCorrect) el.classList.add('wrong');
+        });
+
+        const fb = document.getElementById('quizFeedback');
+        fb.className = 'quiz-feedback show';
+        fb.style.background = isCorrect ? 'var(--green-soft)' : 'var(--red-soft)';
+        fb.innerHTML = '<strong>' + (isCorrect ? '回答正确！' : '再注意一下：') + '</strong>' + escapeHTML(q.explain);
+        document.getElementById('quizNextRow').style.display = 'flex';
+      });
+
+      document.getElementById('nextQuizBtn').addEventListener('click', () => {
+        practiceIndex += 1;
+        renderQuiz();
+      });
+
+      document.getElementById('saveQuizMistakeBtn').addEventListener('click', () => {
+        const list = getFilteredPractice();
+        const q = list[practiceIndex];
+        addNoteToNotebook(q.wrong, q.options[q.answer], q.explain, q.tag);
+      });
+
+      /* =========================================================
+         10. TAB 4: NOTEBOOK & FLASHCARDS
+         ========================================================= */
+      let notebookFilter = 'all';
+      let flashcardMode = false;
+      let fcIndex = 0;
+      let fcFlipped = false;
+
+      function addNoteToNotebook(wrong, right, explain, category) {
+        const exists = appState.notes.some(n => n.wrong.toLowerCase() === wrong.toLowerCase() && n.right.toLowerCase() === right.toLowerCase());
+        if (exists) {
+          showToast('错题本里已经有这条了');
+          return;
+        }
+        appState.notes.unshift({
+          id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          wrong: wrong.trim(),
+          right: right.trim(),
+          explain: (explain || '').trim() || '自定义学习笔记',
+          category: category || '笔记',
+          mastered: false,
+          createdAt: Date.now()
+        });
+        saveState();
+        updatePracticeStats();
+        grantReward(10, 4, '收集新知识', 'study');
+        showToast('已收藏到错题本');
+      }
+
+      function getFilteredNotes() {
+        if (notebookFilter === 'review') return appState.notes.filter(n => !n.mastered);
+        if (notebookFilter === 'mastered') return appState.notes.filter(n => n.mastered);
+        return appState.notes;
+      }
+
+      function renderNotebook() {
+        const notes = getFilteredNotes();
+        const fcStage = document.getElementById('flashcardStage');
+        const listEl = document.getElementById('notebookList');
+
+        if (!notes.length) {
+          fcStage.style.display = 'none';
+          listEl.innerHTML =
+            '<div class="empty-state">' +
+              '<svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>' +
+              '当前分组暂无记录。<br/>在每日视频、语法检查或每日练习中点击「存错题本 / + 闪卡」即可添加。' +
+            '</div>';
+          return;
+        }
+
+        if (flashcardMode) {
+          fcStage.style.display = 'block';
+          if (fcIndex >= notes.length) fcIndex = 0;
+          if (fcIndex < 0) fcIndex = notes.length - 1;
+          const card = notes[fcIndex];
+          document.getElementById('fcCounter').textContent = (fcIndex + 1) + ' / ' + notes.length;
+          document.getElementById('fcMasterBtn').textContent = card.mastered ? '取消已掌握' : '标记已掌握';
+
+          if (!fcFlipped) {
+            document.getElementById('fcSideTag').textContent = '正面 · ' + card.category;
+            document.getElementById('fcBody').textContent = card.wrong;
+            document.getElementById('fcHint').textContent = '轻点卡片查看地道表达与解析';
+          } else {
+            document.getElementById('fcSideTag').textContent = '背面 · 正确表达 / 释义';
+            document.getElementById('fcBody').innerHTML =
+              '<span style="color:var(--green);">' + escapeHTML(card.right) + '</span>' +
+              '<div style="font-size:14px;font-weight:400;color:var(--text-secondary);margin-top:10px;">' + escapeHTML(card.explain) + '</div>';
+            document.getElementById('fcHint').textContent = '轻点卡片翻回正面';
+          }
+        } else {
+          fcStage.style.display = 'none';
+        }
+
+        listEl.innerHTML = notes.map(n => (
+          '<div class="note-item' + (n.mastered ? ' mastered' : '') + '">' +
+            '<div class="issue-header">' +
+              '<span class="issue-badge ' + (n.mastered ? 'badge-blue' : 'badge-orange') + '">' + escapeHTML(n.category) + (n.mastered ? ' · 已掌握' : '') + '</span>' +
+              '<button class="btn btn-subtle btn-sm" data-note-speak="' + n.id + '" type="button">朗读</button>' +
+            '</div>' +
+            '<div class="diff-line">' +
+              '<span class="diff-wrong" style="' + (n.category === '高阶新词' || n.category === '视频长难句' ? 'text-decoration:none;background:var(--purple-soft);color:var(--purple);' : '') + '">' + escapeHTML(n.wrong) + '</span>' +
+              '<span class="diff-arrow">→</span>' +
+              '<span class="diff-right">' + escapeHTML(n.right) + '</span>' +
+            '</div>' +
+            '<div class="issue-explain">' + escapeHTML(n.explain) + '</div>' +
+            '<div class="issue-actions">' +
+              '<button class="btn btn-green btn-sm" data-note-toggle="' + n.id + '" type="button">' + (n.mastered ? '重回待复习' : '标记已掌握') + '</button>' +
+              '<button class="btn btn-danger btn-sm" data-note-del="' + n.id + '" type="button">删除</button>' +
+            '</div>' +
+          '</div>'
+        )).join('');
+      }
+
+      document.getElementById('notebookFilter').addEventListener('click', (e) => {
+        const btn = e.target.closest('.segment-btn');
+        if (!btn) return;
+        notebookFilter = btn.dataset.filter;
+        fcIndex = 0;
+        fcFlipped = false;
+        document.querySelectorAll('#notebookFilter .segment-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderNotebook();
+      });
+
+      document.getElementById('toggleFlashcardBtn').addEventListener('click', () => {
+        flashcardMode = !flashcardMode;
+        fcFlipped = false;
+        document.getElementById('toggleFlashcardBtn').textContent = flashcardMode ? '退出闪卡' : '闪卡自测';
+        renderNotebook();
+      });
+
+      document.getElementById('flashcardBox').addEventListener('click', () => {
+        fcFlipped = !fcFlipped;
+        renderNotebook();
+      });
+
+      document.getElementById('fcPrevBtn').addEventListener('click', () => {
+        fcIndex -= 1;
+        fcFlipped = false;
+        renderNotebook();
+      });
+
+      document.getElementById('fcNextBtn').addEventListener('click', () => {
+        fcIndex += 1;
+        fcFlipped = false;
+        renderNotebook();
+      });
+
+      document.getElementById('fcSpeakBtn').addEventListener('click', () => {
+        const notes = getFilteredNotes();
+        if (notes[fcIndex]) {
+          const item = notes[fcIndex];
+          speakText(item.category === '高阶新词' ? item.wrong : item.right);
+        }
+      });
+
+      document.getElementById('fcMasterBtn').addEventListener('click', () => {
+        const notes = getFilteredNotes();
+        const card = notes[fcIndex];
+        if (!card) return;
+        card.mastered = !card.mastered;
+        saveState();
+        fcFlipped = false;
+        renderNotebook();
+        if (card.mastered) grantReward(15, 6, '闪卡通关', 'study');
+        showToast(card.mastered ? '已标记掌握' : '已移回待复习');
+      });
+
+      document.getElementById('notebookList').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-note-toggle]');
+        if (toggleBtn) {
+          const note = appState.notes.find(n => n.id === toggleBtn.dataset.noteToggle);
+          if (note) {
+            note.mastered = !note.mastered;
+            saveState();
+            renderNotebook();
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-note-del]');
+        if (delBtn) {
+          appState.notes = appState.notes.filter(n => n.id !== delBtn.dataset.noteDel);
+          saveState();
+          updatePracticeStats();
+          renderNotebook();
+          showToast('已删除记录');
+          return;
+        }
+        const speakBtn = e.target.closest('[data-note-speak]');
+        if (speakBtn) {
+          const note = appState.notes.find(n => n.id === speakBtn.dataset.noteSpeak);
+          if (note) speakText(note.category === '高阶新词' ? note.wrong : note.right);
+        }
+      });
+
+      const addNoteModal = document.getElementById('addNoteModal');
+      document.getElementById('openAddNoteBtn').addEventListener('click', () => {
+        document.getElementById('noteWrongInput').value = '';
+        document.getElementById('noteRightInput').value = '';
+        document.getElementById('noteExplainInput').value = '';
+        addNoteModal.classList.add('open');
+      });
+      document.getElementById('cancelAddNoteBtn').addEventListener('click', () => {
+        addNoteModal.classList.remove('open');
+      });
+      document.getElementById('confirmAddNoteBtn').addEventListener('click', () => {
+        const w = document.getElementById('noteWrongInput').value.trim();
+        const r = document.getElementById('noteRightInput').value.trim();
+        const ex = document.getElementById('noteExplainInput').value.trim();
+        if (!w || !r) {
+          showToast('请填写原句/词块和表达/释义');
+          return;
+        }
+        addNoteToNotebook(w, r, ex, '手动笔记');
+        addNoteModal.classList.remove('open');
+        renderNotebook();
+      });
+
+      /* =========================================================
+         11. TAB 5: SETTINGS, THEME & JSON BACKUP
+         ========================================================= */
+      function applyTheme(theme) {
+        appState.theme = theme;
+        if (theme === 'auto') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        document.querySelectorAll('#themeControl .segment-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.themeOpt === theme);
+        });
+      }
+
+      document.getElementById('themeControl').addEventListener('click', (e) => {
+        const btn = e.target.closest('.segment-btn');
+        if (!btn) return;
+        applyTheme(btn.dataset.themeOpt);
+        saveState();
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = JSON.stringify({
+          app: 'LexiCheck',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          data: appState
+        }, null, 2);
+        try {
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'lexicheck-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSON 备份已导出');
+        } catch (_) {
+          copyText(payload);
+        }
+      });
+
+      const importFileInput = document.getElementById('importFileInput');
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const imported = parsed.data ? parsed.data : parsed;
+            if (!Array.isArray(imported.notes)) throw new Error('Invalid format');
+            appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), imported);
+            if (!Array.isArray(appState.customVideos)) appState.customVideos = [];
+            if (!Array.isArray(appState.syncedVideos)) appState.syncedVideos = [];
+            if (!Array.isArray(appState.masteredPatterns)) appState.masteredPatterns = [];
+            if (!appState.rewards || typeof appState.rewards !== 'object') {
+              appState.rewards = JSON.parse(JSON.stringify(DEFAULT_STATE.rewards));
+            }
+            if (!Array.isArray(appState.rewards.shop)) appState.rewards.shop = JSON.parse(JSON.stringify(DEFAULT_STATE.rewards.shop));
+            if (!Array.isArray(appState.rewards.badges)) appState.rewards.badges = [];
+            if (!appState.rewards.dailyProgress) appState.rewards.dailyProgress = { check: 0, practice: 0, study: 0, chestClaimed: false };
+            applyTheme(appState.theme || 'auto');
+            saveState();
+            updatePracticeStats();
+            renderNotebook();
+            renderVideoView();
+            renderPatterns();
+            updateRewardUI();
+            showToast('已恢复 ' + appState.notes.length + ' 条笔记');
+          } catch (_) {
+            showToast('备份文件格式无效');
+          }
+          importFileInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      const confirmResetModal = document.getElementById('confirmResetModal');
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        confirmResetModal.classList.add('open');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        confirmResetModal.classList.remove('open');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        applyTheme('auto');
+        saveState();
+        updatePracticeStats();
+        renderNotebook();
+        renderVideoView();
+        renderPatterns();
+        updateRewardUI();
+        confirmResetModal.classList.remove('open');
+        showToast('本地数据已重置');
+      });
+
+      [addNoteModal, confirmResetModal, importVideoModal].forEach(m => {
+        m.addEventListener('click', (e) => {
+          if (e.target === m) m.classList.remove('open');
+        });
+      });
+
+      function updateOnlineBadge() {
+        const pill = document.getElementById('offlinePill');
+        const textEl = document.getElementById('offlineText');
+        if (navigator.onLine) {
+          pill.classList.remove('is-offline');
+          textEl.textContent = '联网';
+        } else {
+          pill.classList.add('is-offline');
+          textEl.textContent = '离线';
+        }
+        renderVideoView();
+      }
+      window.addEventListener('online', updateOnlineBadge);
+      window.addEventListener('offline', updateOnlineBadge);
+
+      /* =========================================================
+         11.5 REWARD, LEVEL, STREAK, BADGES & CONFETTI ENGINE
+         ========================================================= */
+      const RANK_TITLES = [
+        '启程学徒', '句型猎手', '语感达人', '地道表达者', '流利演说家', '准母语大师', '母语级传奇'
+      ];
+
+      const BADGE_DEFS = [
+        { id: 'b-first', icon: '🌱', name: '初出茅庐', check: (r) => r.xp >= 10 },
+        { id: 'b-check', icon: '🔍', name: '语法侦探', check: (r) => (r.totalChecks || 0) >= 3 },
+        { id: 'b-combo', icon: '⚡', name: '三连击', check: (r) => (r.combo || 0) >= 3 },
+        { id: 'b-pat3', icon: '🧩', name: '句型达人', check: () => (appState.masteredPatterns || []).length >= 3 },
+        { id: 'b-pat10', icon: '👑', name: '十型通关', check: () => (appState.masteredPatterns || []).length >= 10 },
+        { id: 'b-note5', icon: '📚', name: '词块猎人', check: () => (appState.notes || []).length >= 5 },
+        { id: 'b-streak3', icon: '🔥', name: '连续打卡', check: (r) => (r.streak || 0) >= 3 },
+        { id: 'b-lv3', icon: '🏆', name: '语感进阶', check: (r) => Math.floor((r.xp || 0) / 150) + 1 >= 3 }
+      ];
+
+      function todayStr() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function syncDailyStreak() {
+        const r = appState.rewards;
+        const today = todayStr();
+        if (r.dailyDate !== today) {
+          r.dailyDate = today;
+          r.dailyProgress = { check: 0, practice: 0, study: 0, chestClaimed: false };
+        }
+        if (r.lastActiveDate !== today) {
+          if (r.lastActiveDate) {
+            const prev = new Date(r.lastActiveDate + 'T00:00:00');
+            const now = new Date(today + 'T00:00:00');
+            const diffDays = Math.round((now - prev) / 86400000);
+            if (diffDays === 1) r.streak = (r.streak || 1) + 1;
+            else if (diffDays > 1) r.streak = 1;
+          } else {
+            r.streak = 1;
+          }
+          r.lastActiveDate = today;
+          saveState();
+        }
+      }
+
+      function playRewardChime(isBig) {
+        if (!appState.soundOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = isBig ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const start = ctx.currentTime + idx * 0.08;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.26);
+          });
+        } catch (_) {}
+      }
+
+      let confettiAnimId = null;
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#007AFF', '#34C759', '#FF9500', '#AF52DE', '#FF3B30', '#FFD60A'];
+        const pieces = Array.from({ length: 55 }, () => ({
+          x: canvas.width * (0.2 + Math.random() * 0.6),
+          y: canvas.height * 0.25,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -Math.random() * 10 - 3,
+          size: 5 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 65 + Math.random() * 30
+        }));
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        function step() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(p => {
+            if (p.life <= 0) return;
+            alive = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.rot += p.vrot;
+            p.life -= 1;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = Math.max(0, p.life / 85);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          });
+          if (alive) confettiAnimId = requestAnimationFrame(step);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        confettiAnimId = requestAnimationFrame(step);
+      }
+
+      let xpFloatTimer = null;
+      function showXpFloat(text) {
+        const el = document.getElementById('xpFloat');
+        if (!el) return;
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(xpFloatTimer);
+        xpFloatTimer = setTimeout(() => el.classList.remove('show'), 1800);
+      }
+
+      function grantReward(xp, coins, reason, questKey) {
+        syncDailyStreak();
+        const r = appState.rewards;
+        const oldLv = Math.floor((r.xp || 0) / 150) + 1;
+        r.xp = (r.xp || 0) + xp;
+        r.coins = (r.coins || 0) + coins;
+        if (questKey && r.dailyProgress) {
+          r.dailyProgress[questKey] = (r.dailyProgress[questKey] || 0) + 1;
+        }
+        const newLv = Math.floor(r.xp / 150) + 1;
+
+        let newBadge = null;
+        BADGE_DEFS.forEach(b => {
+          if (!r.badges.includes(b.id) && b.check(r)) {
+            r.badges.push(b.id);
+            newBadge = b;
+          }
+        });
+
+        saveState();
+        updateRewardUI();
+
+        if (newLv > oldLv) {
+          showXpFloat('🎉 升级 Lv.' + newLv + '！+' + xp + ' XP · +' + coins + ' 币');
+          playRewardChime(true);
+          launchConfetti();
+        } else if (newBadge) {
+          showXpFloat(newBadge.icon + ' 解锁勋章：' + newBadge.name + ' (+' + xp + ' XP)');
+          playRewardChime(true);
+          launchConfetti();
+        } else {
+          showXpFloat('+' + xp + ' XP · +' + coins + ' 币' + (reason ? ' · ' + reason : ''));
+          playRewardChime(false);
+        }
+      }
+
+      function updateRewardUI() {
+        const r = appState.rewards;
+        const xp = r.xp || 0;
+        const lv = Math.floor(xp / 150) + 1;
+        const inLvXp = xp % 150;
+        const rank = RANK_TITLES[Math.min(lv - 1, RANK_TITLES.length - 1)];
+
+        document.getElementById('headerLevelBadge').textContent = 'Lv.' + lv;
+        document.getElementById('headerCoinsBadge').textContent = (r.coins || 0) + ' 币';
+        document.getElementById('headerStreakText').textContent = '🔥 连学 ' + (r.streak || 1) + ' 天';
+        document.getElementById('headerXpFill').style.width = Math.round((inLvXp / 150) * 100) + '%';
+        document.getElementById('headerXpText').textContent = inLvXp + '/150 XP';
+
+        const soundBtn = document.getElementById('toggleSoundBtn');
+        if (soundBtn) soundBtn.textContent = appState.soundOn ? '已开启' : '已静音';
+
+        // Update Reward Center Modal if open or ready
+        document.getElementById('rcLevelVal').textContent = 'Lv.' + lv;
+        document.getElementById('rcRankLabel').textContent = rank;
+        document.getElementById('rcCoinsVal').textContent = r.coins || 0;
+        document.getElementById('rcStreakVal').textContent = (r.streak || 1) + ' 天';
+
+        const dp = r.dailyProgress || { check: 0, practice: 0, study: 0, chestClaimed: false };
+        const quests = [
+          { label: '语法检查或修正错句', cur: Math.min(dp.check || 0, 1), target: 1 },
+          { label: '完成语法刷题或句型打卡', cur: Math.min(dp.practice || 0, 2), target: 2 },
+          { label: '视频精读朗读或收藏闪卡', cur: Math.min(dp.study || 0, 1), target: 1 }
+        ];
+        const completedQuests = quests.filter(q => q.cur >= q.target).length;
+
+        document.getElementById('dailyQuestsList').innerHTML = quests.map(q => {
+          const isDone = q.cur >= q.target;
+          return (
+            '<div class="quest-item' + (isDone ? ' done' : '') + '">' +
+              '<span>' + (isDone ? '✅ ' : '⬜️ ') + escapeHTML(q.label) + '</span>' +
+              '<span style="font-weight:700;color:' + (isDone ? 'var(--green)' : 'var(--text-secondary)') + ';">' + q.cur + ' / ' + q.target + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        const chestBtn = document.getElementById('claimChestBtn');
+        if (dp.chestClaimed) {
+          chestBtn.textContent = '✅ 今日宝箱已领取（明天零点刷新）';
+          chestBtn.className = 'btn btn-subtle btn-sm';
+        } else if (completedQuests >= 2) {
+          chestBtn.textContent = '🎁 点击领取今日宝箱 (+60 XP · +25 币)';
+          chestBtn.className = 'btn btn-green btn-sm';
+        } else {
+          chestBtn.textContent = '再完成 ' + (2 - completedQuests) + ' 项任务即可开启每日宝箱';
+          chestBtn.className = 'btn btn-secondary btn-sm';
+        }
+
+        document.getElementById('badgesGrid').innerHTML = BADGE_DEFS.map(b => {
+          const unlocked = (r.badges || []).includes(b.id);
+          return (
+            '<div class="badge-tile' + (unlocked ? ' unlocked' : '') + '">' +
+              '<div class="badge-icon">' + b.icon + '</div>' +
+              '<div class="badge-name">' + escapeHTML(b.name) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        document.getElementById('rewardShopList').innerHTML = (r.shop || []).map(item => (
+          '<div class="shop-row">' +
+            '<div>' +
+              '<div style="font-size:14px;font-weight:600;">' + escapeHTML(item.name) + '</div>' +
+              '<div style="font-size:11.5px;color:var(--text-secondary);">需 ' + item.cost + ' 币' + (item.claimed ? ' · 已兑换 ' + item.claimed + ' 次' : '') + '</div>' +
+            '</div>' +
+            '<button class="btn ' + ((r.coins || 0) >= item.cost ? 'btn-primary' : 'btn-subtle') + ' btn-xs" data-redeem-id="' + item.id + '" type="button">兑换</button>' +
+          '</div>'
+        )).join('');
+      }
+
+      const rewardCenterModal = document.getElementById('rewardCenterModal');
+      document.getElementById('openRewardCenterBtn').addEventListener('click', () => {
+        updateRewardUI();
+        rewardCenterModal.classList.add('open');
+      });
+      document.getElementById('closeRewardCenterBtn').addEventListener('click', () => {
+        rewardCenterModal.classList.remove('open');
+      });
+      rewardCenterModal.addEventListener('click', (e) => {
+        if (e.target === rewardCenterModal) rewardCenterModal.classList.remove('open');
+      });
+
+      document.getElementById('claimChestBtn').addEventListener('click', () => {
+        const dp = appState.rewards.dailyProgress;
+        if (dp.chestClaimed) {
+          showToast('今天已经领过宝箱啦，明天继续！');
+          return;
+        }
+        const doneCount = [(dp.check || 0) >= 1, (dp.practice || 0) >= 2, (dp.study || 0) >= 1].filter(Boolean).length;
+        if (doneCount < 2) {
+          showToast('至少完成 2 项今日任务就能开启宝箱');
+          return;
+        }
+        dp.chestClaimed = true;
+        grantReward(60, 25, '每日宝箱开启！', null);
+        playRewardChime(true);
+        launchConfetti();
+      });
+
+      document.getElementById('rewardShopList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-redeem-id]');
+        if (!btn) return;
+        const item = (appState.rewards.shop || []).find(s => s.id === btn.dataset.redeemId);
+        if (!item) return;
+        if ((appState.rewards.coins || 0) < item.cost) {
+          showToast('金币还差 ' + (item.cost - (appState.rewards.coins || 0)) + ' 币，继续加油学！');
+          return;
+        }
+        appState.rewards.coins -= item.cost;
+        item.claimed = (item.claimed || 0) + 1;
+        saveState();
+        updateRewardUI();
+        playRewardChime(true);
+        launchConfetti();
+        showToast('🎉 已兑换：' + item.name + '，好好犒劳自己！');
+      });
+
+      document.getElementById('addCustomRewardBtn').addEventListener('click', () => {
+        const nameEl = document.getElementById('customRewardName');
+        const costEl = document.getElementById('customRewardCost');
+        const name = nameEl.value.trim();
+        const cost = Math.max(10, parseInt(costEl.value, 10) || 50);
+        if (!name) {
+          showToast('请先写一个你想给自己的小奖励');
+          return;
+        }
+        appState.rewards.shop.unshift({ id: 'rc-' + Date.now(), name: '🎁 ' + name, cost, claimed: 0 });
+        nameEl.value = '';
+        saveState();
+        updateRewardUI();
+        showToast('已加入你的专属奖励屋');
+      });
+
+      document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+        appState.soundOn = !appState.soundOn;
+        saveState();
+        updateRewardUI();
+        if (appState.soundOn) playRewardChime(false);
+      });
+
+      /* =========================================================
+         12. INIT
+         ========================================================= */
+      loadState().then(() => {
+        applyTheme(appState.theme || 'auto');
+        updateOnlineBadge();
+        syncDailyStreak();
+        updateRewardUI();
+        syncRemoteVideos(true);
+        updatePracticeStats();
+        renderPatterns();
+        renderQuiz();
+        grammarInput.value = SAMPLES.chinglish;
+        updateWordStats();
+        runGrammarCheck();
+      });
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
