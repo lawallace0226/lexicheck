@@ -1384,6 +1384,11 @@
     .trans-history-item { padding: 8px 10px; border-radius: 10px; background: var(--bg-secondary, rgba(118,118,128,0.08)); margin-top: 6px; cursor: pointer; font-size: 12.5px; }
     .trans-history-item .th-src { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .trans-history-item .th-dst { color: var(--text-primary); font-weight: 500; margin-top: 2px; }
+
+    .polish-card { background: var(--bg-secondary, rgba(118,118,128,0.08)); border: 1px solid var(--border-subtle, rgba(120,120,128,0.18)); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+    .polish-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(10,132,255,0.14); color: var(--accent, #0a84ff); margin-bottom: 6px; }
+    .polish-en { font-size: 15px; font-weight: 600; color: var(--text-primary); line-height: 1.45; }
+    .polish-note { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -1495,14 +1500,22 @@
 
           <div class="highlighted-preview" id="highlightedPreview"></div>
 
-          <div class="btn-row">
-            <button class="btn btn-green btn-sm" id="fixAllBtn" type="button" style="flex:1;">全部一键修正</button>
+          <div class="btn-row" style="flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-green btn-sm" id="fixAllBtn" type="button" style="flex:1;min-width:120px;">全部一键修正</button>
             <button class="btn btn-subtle btn-sm" id="copyResultBtn" type="button">复制文本</button>
+            <button class="btn btn-secondary btn-sm" id="selectForIOSBtn" type="button">全选调 iPhone 润色/翻译</button>
+            <button class="btn btn-secondary btn-sm" id="copyPolishPromptBtn" type="button">✨ 复制去 AI 润色</button>
+            <button class="btn btn-primary btn-sm" id="savePolishedBtn" type="button">+ 存复习金句</button>
           </div>
         </div>
 
         <div class="section-label" id="issuesHeading">发现的问题</div>
         <div id="issuesList"></div>
+
+        <div id="polishSection" style="display:none;margin-top:14px;">
+          <div class="section-label" id="polishHeading">母语地道升级建议（离线免 Key）</div>
+          <div id="polishList"></div>
+        </div>
       </div>
     </section>
 
@@ -3394,6 +3407,7 @@
           issuesHeading.style.display = 'none';
           highlightedPreview.innerHTML = escapeHTML(text);
           issuesList.innerHTML = '';
+          renderPolishSuggestions(text);
           return;
         }
 
@@ -3435,6 +3449,7 @@
             '</div>'
           );
         }).join('');
+        renderPolishSuggestions(text);
       }
 
       highlightedPreview.addEventListener('click', (e) => {
@@ -3483,6 +3498,160 @@
         appState.rewards.totalChecks = (appState.rewards.totalChecks || 0) + 1;
         grantReward(15, 5, '修正语法', 'check');
         showToast('已全部修正');
+      });
+
+      /* =========================================================
+         NATIVE POLISH SUGGESTIONS + IPHONE QUICK-SELECT / SAVE
+         ========================================================= */
+      const NATIVE_POLISH_PATTERNS = [
+        {
+          test: /\bcan you teach me how to\b/i,
+          tips: [
+            { tag: '自然口语', en: 'Could you walk me through this one?', note: 'walk someone through 表示“手把手带我走一遍”，比 teach me 更地道自然。' },
+            { tag: '礼貌委婉', en: 'Would you mind showing me how this works?', note: 'Would you mind + V-ing 是母语者最常用的礼貌请教句型。' }
+          ]
+        },
+        {
+          test: /\bcan you help me\b/i,
+          tips: [
+            { tag: '自然口语', en: 'Could you give me a hand with this?', note: 'give someone a hand 比 help me 更轻松自然。' },
+            { tag: '职场专业', en: 'Would you be able to assist me with this?', note: '职场邮件或向同事求助时更得体专业。' }
+          ]
+        },
+        {
+          test: /\bi want to\b/i,
+          tips: [
+            { tag: '礼貌自然', en: "I'd love to / I'd like to...", note: '口语和职场中用 I\'d like to 或 I\'d love to 替代 I want to 更礼貌。' },
+            { tag: '进阶表达', en: "I'm hoping to / I'm looking to...", note: '表达计划或目标时非常地道的母语说法。' }
+          ]
+        },
+        {
+          test: /\bi think\b/i,
+          tips: [
+            { tag: '自然口语', en: 'I feel like... / From my perspective...', note: '避免每句话都用 I think 开头，听起来更有层次。' },
+            { tag: '职场专业', en: "I'd argue that... / In my view...", note: '在讨论方案或发表意见时更有说服力。' }
+          ]
+        },
+        {
+          test: /\bthank you for\b|\bthanks for\b/i,
+          tips: [
+            { tag: '地道暖心', en: 'I really appreciate you taking the time to...', note: '比单纯的 thank you 更显真诚。' },
+            { tag: '职场常用', en: 'Many thanks for your prompt support on this.', note: '适合工作邮件收尾或感谢同事协助。' }
+          ]
+        },
+        {
+          test: /\bsorry for\b|\bi am sorry\b|\bi'm sorry\b/i,
+          tips: [
+            { tag: '职场高情商', en: 'Thank you for your patience / Thanks for bearing with me.', note: '把“抱歉让你久等”换成“感谢你的耐心”，职场沟通更积极。' },
+            { tag: '自然致歉', en: 'My apologies for the delay / Sorry to keep you waiting.', note: '比单一的 Sorry 更得体。' }
+          ]
+        },
+        {
+          test: /\bi don't know\b/i,
+          tips: [
+            { tag: '自然口语', en: "I'm not quite sure / Beats me / Good question.", note: '比生硬的 I don\'t know 更友好自然。' },
+            { tag: '职场专业', en: "Let me double-check and get back to you shortly.", note: '工作中不知道答案时的黄金回应。' }
+          ]
+        },
+        {
+          test: /\blet me know\b/i,
+          tips: [
+            { tag: '自然口语', en: 'Keep me posted / Just give me a heads-up.', note: 'keep me posted 表示“随时告诉我最新进展”。' },
+            { tag: '职场专业', en: 'Please feel free to reach out if you have any questions.', note: '标准高分邮件收尾。' }
+          ]
+        },
+        {
+          test: /\bplease check\b/i,
+          tips: [
+            { tag: '职场礼貌', en: 'Could you please take a quick look at this?', note: 'take a quick look 比命令式的 please check 更柔和。' },
+            { tag: '正式邮件', en: 'Please find attached for your review.', note: '发送文件请对方审阅时的地道写法。' }
+          ]
+        },
+        {
+          test: /\bi'm busy\b|\bi am busy\b/i,
+          tips: [
+            { tag: '自然口语', en: "I'm a bit tied up right now / I've got a lot on my plate.", note: 'tied up / a lot on my plate 是母语者最常说的“手头很忙”。' }
+          ]
+        }
+      ];
+
+      function renderPolishSuggestions(text) {
+        const sec = document.getElementById('polishSection');
+        const list = document.getElementById('polishList');
+        const matched = [];
+        for (const p of NATIVE_POLISH_PATTERNS) {
+          if (p.test.test(text)) {
+            p.tips.forEach(t => matched.push(t));
+          }
+        }
+        if (!matched.length) {
+          sec.style.display = 'none';
+          list.innerHTML = '';
+          return;
+        }
+        sec.style.display = 'block';
+        list._items = matched;
+        list.innerHTML = matched.map((t, idx) => (
+          '<div class="polish-card">' +
+            '<span class="polish-tag">' + escapeHTML(t.tag) + '</span>' +
+            '<div class="polish-en">' + escapeHTML(t.en) + '</div>' +
+            '<div class="polish-note">' + escapeHTML(t.note) + '</div>' +
+            '<div style="display:flex;gap:6px;margin-top:8px;">' +
+              '<button class="btn btn-subtle btn-xs" data-polish-speak="' + idx + '" type="button">朗读</button>' +
+              '<button class="btn btn-secondary btn-xs" data-polish-save="' + idx + '" type="button">+ 存复习本</button>' +
+            '</div>' +
+          '</div>'
+        )).join('');
+      }
+
+      document.getElementById('polishList').addEventListener('click', (e) => {
+        const items = document.getElementById('polishList')._items || [];
+        const sp = e.target.closest('[data-polish-speak]');
+        if (sp && items[Number(sp.dataset.polishSpeak)]) {
+          speakText(items[Number(sp.dataset.polishSpeak)].en);
+          return;
+        }
+        const sv = e.target.closest('[data-polish-save]');
+        if (sv && items[Number(sv.dataset.polishSave)]) {
+          const it = items[Number(sv.dataset.polishSave)];
+          addNoteToNotebook(grammarInput.value.trim() || '原句', it.en, it.tag + '：' + it.note, '润色金句');
+        }
+      });
+
+      document.getElementById('selectForIOSBtn').addEventListener('click', () => {
+        const txt = grammarInput.value.trim();
+        if (!txt) {
+          showToast('请先输入英文句子');
+          return;
+        }
+        grammarInput.focus();
+        grammarInput.setSelectionRange(0, grammarInput.value.length);
+        showToast('已全选！点上方弹出菜单的「写作工具」或「翻译」即可');
+      });
+
+      document.getElementById('copyPolishPromptBtn').addEventListener('click', () => {
+        const txt = grammarInput.value.trim();
+        if (!txt) {
+          showToast('请先输入英文句子');
+          return;
+        }
+        const prompt = '请把下面这句英文润色成 3 个更地道的版本（1. 自然口语 2. 职场专业 3. 礼貌委婉），并简短说明每处改动的区别：\n\n' + txt;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(prompt).then(() => {
+            showToast('已复制润色指令，直接粘贴给 Gemini / ChatGPT 即可！');
+          }).catch(() => showToast('复制失败，请手动复制文本'));
+        } else {
+          showToast('请手动复制文本');
+        }
+      });
+
+      document.getElementById('savePolishedBtn').addEventListener('click', () => {
+        const txt = grammarInput.value.trim();
+        if (!txt) {
+          showToast('输入框为空，请先输入或粘贴润色好的句子');
+          return;
+        }
+        addNoteToNotebook('润色复习句', txt, '已存入错题/复习本，可随时点击朗读跟读。', '润色金句');
       });
 
       document.getElementById('copyResultBtn').addEventListener('click', () => {
