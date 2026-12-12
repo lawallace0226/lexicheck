@@ -2558,33 +2558,110 @@
         },
         {
           id: 'adv-obj-q-order', cat: 'grammar', label: '疑问/宾语从句语序',
-          regex: /(know|tell me|wonder|ask)\s+(where|what|who|when|why|how)\s+(is|are|was|were)\s+(he|she|it|they|you|your name|the station)/gi,
+          regex: /\b(know|tell me|wonder|ask)\s+(where|what|who|when|why|how)\s+(is|are|was|were)\s+(he|she|it|they|you|your name|the station)\b/gi,
           replace: (m, v, wh, be, subj) => preserveCase(m, v.toLowerCase() + ' ' + wh.toLowerCase() + ' ' + subj.toLowerCase() + ' ' + be.toLowerCase()),
           explain: "宾语从句必须用陈述语序（主语在动词前），例如 I don't know where he is，不能说 where is he。"
         },
         {
           id: 'adv-inversion-never', cat: 'grammar', label: '倒装句语序',
-          regex: /Never\s+(I|he|she|we|they)\s+(have|has|had|did|will)/g,
+          regex: /\bNever\s+(I|he|she|we|they)\s+(have|has|had|did|will)\b/g,
           replace: (m, subj, aux) => 'Never ' + aux + ' ' + (subj === 'I' ? 'I' : subj.toLowerCase()),
           explain: '否定副词 Never 放句首强调时需部分倒装，助动词提前到主语之前（如 Never have I...）。'
         },
         {
           id: 'adv-passive-intrans', cat: 'grammar', label: '被动语态误用',
-          regex: /(was|were|is|are)\s+(happened|occurred|appeared|disappeared|died|consisted)/gi,
+          regex: /\b(was|were|is|are)\s+(happened|occurred|appeared|disappeared|died|consisted)\b/gi,
           replace: (m, be, v) => preserveCase(m, v.toLowerCase()),
           explain: 'happen / occur / appear / die 等不及物动词没有被动语态，直接用主动形式即可。'
         },
         {
           id: 'adv-subjunctive-were', cat: 'grammar', label: '虚拟语气',
-          regex: /if\s+I\s+was\s+you/gi,
+          regex: /\bif\s+I\s+was\s+you\b/gi,
           replace: (m) => preserveCase(m, 'if I were you'),
           explain: '与现在事实相反的虚拟条件句中，be 动词标准写法统一用 were（If I were you）。'
         },
         {
           id: 'adv-wish-can', cat: 'grammar', label: '虚拟语气',
-          regex: /I\s+wish\s+I\s+can/gi,
+          regex: /\bI\s+wish\s+I\s+can\b/gi,
           replace: (m) => preserveCase(m, 'I wish I could'),
           explain: 'wish 后的宾语从句表虚拟愿望，情态动词需退一步用过去式 could。'
+        },
+        {
+          id: 'gr-were-vs-we-are', cat: 'grammar', label: '主语/缩写误用',
+          regex: /(?:^|(?<=\b(?:today|tomorrow|tonight|now|so|actually|sorry|unfortunately|hopefully|maybe|perhaps|here|well)[,\s]+))\bwere\s+(?=(?:not\s+)?(?:going|trying|working|planning|getting|making|doing|having|coming|leaving|running|looking|waiting|starting|ready|here|back|sure|able|about|still|just|almost|all|fine|good|late|done|close)\b)/gi,
+          replace: (m) => preserveCase(m.trim(), "we're") + ' ',
+          explain: '这里缺少主语 we，把 we\'re（we are）错写成了过去式 were。'
+        },
+        {
+          id: 'gr-to-ving', cat: 'grammar', label: '不定式 to + 动词原形',
+          regex: /\b(going|want|wants|wanted|need|needs|needed|have|has|had|try|tries|tried|plan|plans|planned|decide|decided|hope|hoped|like|love|able|ready|supposed|forgot|forget|remember|manage|managed|refuse|refused|promise|promised)\s+to\s+([a-z]{3,}ing)\b/gi,
+          filter: (m, lead, ving) => !/^(?:being|thing|bring|spring|string|morning|evening|nothing|something|everything|anything|during|meaning|feeling|meeting|building|wedding|ceiling|training|learning|reading|writing|coding|marketing|shopping|swimming|parking|cooking|booking)$/i.test(ving),
+          replace: (m, lead, ving) => {
+            const vl = ving.toLowerCase();
+            const map = {
+              making:'make', taking:'take', having:'have', giving:'give', coming:'come',
+              using:'use', leaving:'leave', moving:'move', living:'live', driving:'drive',
+              changing:'change', creating:'create', becoming:'become', writing:'write',
+              choosing:'choose', losing:'lose', closing:'close', sharing:'share', caring:'care',
+              hoping:'hope', saving:'save', waking:'wake', baking:'bake', smiling:'smile',
+              getting:'get', running:'run', sitting:'sit', putting:'put', cutting:'cut',
+              stopping:'stop', planning:'plan', winning:'win', beginning:'begin',
+              lying:'lie', dying:'die', tying:'tie', studying:'study', trying:'try',
+              carrying:'carry', worrying:'worry', hurrying:'hurry', replying:'reply'
+            };
+            let base = map[vl] || vl.slice(0, -3);
+            return lead + ' to ' + base;
+          },
+          explain: '不定式结构（如 going to / want to / need to）后面必须接动词原形，不能加 -ing。'
+        },
+        {
+          id: 'sp-missing-apostrophe', cat: 'spelling', label: '缩写缺少撇号',
+          regex: /\b(dont|cant|wont|didnt|doesnt|isnt|arent|wasnt|werent|havent|hasnt|hadnt|wouldnt|couldnt|shouldnt|youre|theyre|ive|thats|whats|whos|heres|theres|lets)\b/gi,
+          replace: (m) => {
+            const map = {
+              dont:"don't", cant:"can't", wont:"won't", didnt:"didn't", doesnt:"doesn't",
+              isnt:"isn't", arent:"aren't", wasnt:"wasn't", werent:"weren't",
+              havent:"haven't", hasnt:"hasn't", hadnt:"hadn't", wouldnt:"wouldn't",
+              couldnt:"couldn't", shouldnt:"shouldn't", youre:"you're", theyre:"they're",
+              ive:"I've", thats:"that's", whats:"what's", whos:"who's",
+              heres:"here's", theres:"there's", lets:"let's"
+            };
+            const fix = map[m.toLowerCase()] || m;
+            return fix.startsWith('I') ? fix : preserveCase(m, fix);
+          },
+          explain: '英文否定或主谓缩写必须加上撇号（如 don\'t、can\'t、we\'re）。'
+        },
+        {
+          id: 'gr-didnt-past', cat: 'grammar', label: '助动词后用原形',
+          regex: /\b(didn't|did not|doesn't|does not|don't|do not|won't|will not|can't|cannot|couldn't|shouldn't|wouldn't)\s+(went|did|had|made|took|saw|came|got|gave|knew|thought|told|found|bought|ate|wrote|spoke|said|left|kept|felt|brought|sent|met|paid|slept|studied|tried)\b/gi,
+          replace: (m, aux, past) => {
+            const map = {
+              went:'go', did:'do', had:'have', made:'make', took:'take', saw:'see',
+              came:'come', got:'get', gave:'give', knew:'know', thought:'think',
+              told:'tell', found:'find', bought:'buy', ate:'eat', wrote:'write',
+              spoke:'speak', said:'say', left:'leave', kept:'keep', felt:'feel',
+              brought:'bring', sent:'send', met:'meet', paid:'pay', slept:'sleep',
+              studied:'study', tried:'try'
+            };
+            return aux + ' ' + (map[past.toLowerCase()] || past);
+          },
+          explain: '助动词（didn\'t / don\'t / can\'t / won\'t 等）后面必须还原为动词原形。'
+        },
+        {
+          id: 'gr-have-past-simple', cat: 'grammar', label: '完成时过去分词',
+          regex: /\b(have|has|had|'ve|'s)\s+(went|did|saw|wrote|took|ate|spoke|gave|knew|broke|chose|drove|fell|flew|forgot|grew|hid|rode|rose|sang|shook|stole|swam|threw|woke|wore)\b/gi,
+          replace: (m, aux, past) => {
+            const map = {
+              went:'gone', did:'done', saw:'seen', wrote:'written', took:'taken',
+              ate:'eaten', spoke:'spoken', gave:'given', knew:'known', broke:'broken',
+              chose:'chosen', drove:'driven', fell:'fallen', flew:'flown',
+              forgot:'forgotten', grew:'grown', hid:'hidden', rode:'ridden',
+              rose:'risen', sang:'sung', shook:'shaken', stole:'stolen',
+              swam:'swum', threw:'thrown', woke:'woken', wore:'worn'
+            };
+            return aux + ' ' + (map[past.toLowerCase()] || past);
+          },
+          explain: '完成时（have / has / had）后面必须使用动词的过去分词形式（如 gone / seen / done）。'
         }
       ];
 
@@ -3227,17 +3304,76 @@
 
       document.getElementById('checkGrammarBtn').addEventListener('click', runGrammarCheck);
 
+      let grammarCheckSeq = 0;
+
+      function mergeIssues(localList, remoteList) {
+        const merged = localList.slice();
+        for (const r of remoteList) {
+          const overlaps = merged.some(l => Math.max(l.start, r.start) < Math.min(l.end, r.end));
+          if (!overlaps) merged.push(r);
+        }
+        merged.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+        return merged;
+      }
+
+      async function fetchLanguageToolIssues(text) {
+        const body = new URLSearchParams({ text, language: 'en-US' });
+        const resp = await fetch('https://api.languagetool.org/v2/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        });
+        if (!resp.ok) throw new Error('LT HTTP ' + resp.status);
+        const data = await resp.json();
+        const out = [];
+        for (const m of (data.matches || [])) {
+          const start = m.offset;
+          const end = m.offset + m.length;
+          if (end <= start) continue;
+          const original = text.slice(start, end);
+          const rep = (m.replacements && m.replacements[0] && m.replacements[0].value) ? m.replacements[0].value : '';
+          if (!rep || rep === original) continue;
+          const catId = (m.rule && m.rule.category && m.rule.category.id) || '';
+          const isSpell = /TYPOS|SPELLING|MISSPELLING/i.test(catId);
+          const isStyle = /STYLE|PUNCTUATION|TYPOGRAPHY|CASING|WHITESPACE/i.test(catId);
+          out.push({
+            ruleId: 'lt-' + ((m.rule && m.rule.id) || start),
+            cat: isSpell ? 'spelling' : (isStyle ? 'style' : 'grammar'),
+            label: isSpell ? '拼写修正' : (isStyle ? '表达/标点' : '专业语法'),
+            start,
+            end,
+            original,
+            replacement: rep,
+            explain: m.message || m.shortMessage || '建议替换为更符合英语语法规范的表达。'
+          });
+        }
+        return out;
+      }
+
       function runGrammarCheck() {
         const text = grammarInput.value;
         if (!text.trim()) {
           showToast('请先输入要检查的英文句子');
           return;
         }
-        currentIssues = analyzeText(text);
-        renderCheckResults(text, currentIssues);
+        const seq = ++grammarCheckSeq;
+        const localIssues = analyzeText(text);
+        currentIssues = localIssues;
+        renderCheckResults(text, currentIssues, navigator.onLine ? '正在同步免 Key 专业语法引擎…' : '纯离线规则库检查完成');
+
+        if (navigator.onLine) {
+          fetchLanguageToolIssues(text).then((ltIssues) => {
+            if (seq !== grammarCheckSeq || grammarInput.value !== text) return;
+            currentIssues = mergeIssues(localIssues, ltIssues);
+            renderCheckResults(text, currentIssues, '离线规则 + LanguageTool 专业引擎（免 Key）');
+          }).catch(() => {
+            if (seq !== grammarCheckSeq) return;
+            renderCheckResults(text, currentIssues, '离线规则库检查完成');
+          });
+        }
       }
 
-      function renderCheckResults(text, issues) {
+      function renderCheckResults(text, issues, engineNote) {
         resultContainer.style.display = 'block';
 
         const scoreRing = document.getElementById('scoreRing');
@@ -3253,7 +3389,7 @@
 
         if (issues.length === 0) {
           scoreTitle.textContent = '语法自然清晰';
-          scoreDesc.textContent = '离线规则库未发现明显语法或拼写错误';
+          scoreDesc.textContent = engineNote || '未发现明显语法或拼写错误';
           fixAllBtn.style.display = 'none';
           issuesHeading.style.display = 'none';
           highlightedPreview.innerHTML = escapeHTML(text);
@@ -3262,7 +3398,7 @@
         }
 
         scoreTitle.textContent = '发现 ' + issues.length + ' 处可优化项';
-        scoreDesc.textContent = '轻点高亮词或下方卡片可逐项修正';
+        scoreDesc.textContent = (engineNote ? engineNote + ' · ' : '') + '轻点高亮词或下方卡片可逐项修正';
         fixAllBtn.style.display = 'inline-flex';
         issuesHeading.style.display = 'block';
 
