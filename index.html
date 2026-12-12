@@ -1244,6 +1244,122 @@
       margin-bottom: 8px;
     }
 
+    .icon-pill-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .icon-pill-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Dictionary & Popular Words */
+    .dict-entry {
+      background: var(--input-bg);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+
+    .dict-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .dict-word {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .dict-phonetic {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-left: 6px;
+      font-weight: 400;
+    }
+
+    .dict-zh {
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .dict-ex {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* iMessage Style Roleplay Chat */
+    .chat-messages {
+      max-height: 44vh;
+      overflow-y: auto;
+      padding: 8px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chat-bubble {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.48;
+      word-break: break-word;
+    }
+
+    .chat-bot {
+      align-self: flex-start;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      border-bottom-left-radius: 6px;
+    }
+
+    .chat-user {
+      align-self: flex-end;
+      background: var(--blue);
+      color: #FFFFFF;
+      border-bottom-right-radius: 6px;
+    }
+
+    .chat-feedback {
+      align-self: flex-end;
+      max-width: 90%;
+      font-size: 12px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--orange-soft);
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .chat-feedback.perfect {
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .chat-composer {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     .empty-state {
       text-align: center;
       padding: 36px 20px;
@@ -1268,18 +1384,24 @@
         <div class="header-subtitle" id="headerSubtitle">联网看真实视频 · 断网精读长难句与深词</div>
       </div>
       <div class="header-actions">
+        <button class="icon-pill-btn" id="openDictBtn" type="button" aria-label="打开英汉词典" title="英汉词典">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+        <button class="icon-pill-btn" id="openChatBtn" type="button" aria-label="打开英语情景聊天" title="英语情景聊天">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </button>
         <button class="reward-pill" id="openRewardCenterBtn" type="button" aria-label="打开成长奖励中心">
           <span id="headerLevelBadge">Lv.1</span>
           <span>·</span>
           <span id="headerCoinsBadge">0 币</span>
         </button>
-        <div class="offline-pill" id="offlinePill">
-          <span class="offline-dot"></span>
-          <span id="offlineText">联网增强</span>
-        </div>
       </div>
     </div>
     <div class="xp-strip">
+      <div class="offline-pill" id="offlinePill" style="padding:2px 8px;font-size:11px;">
+        <span class="offline-dot"></span>
+        <span id="offlineText">联网</span>
+      </div>
       <span id="headerStreakText">连学 1 天</span>
       <div class="xp-mini-track"><div class="xp-mini-fill" id="headerXpFill"></div></div>
       <span id="headerXpText">0/150 XP</span>
@@ -1654,6 +1776,50 @@
         <input id="customRewardName" class="text-input" type="text" placeholder="添加你的现实奖励（如：买杯奶茶）" style="flex:1;" />
         <input id="customRewardCost" class="text-input" type="number" min="10" step="10" value="60" style="width:76px;" />
         <button class="btn btn-secondary btn-sm" id="addCustomRewardBtn" type="button">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bilingual Dictionary & Popular Words Modal (Zero API Key) -->
+  <div class="modal-backdrop" id="dictModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 class="modal-title" style="margin:0;">英汉词典 & 每日热门词</h2>
+        <button class="btn btn-subtle btn-xs" id="closeDictBtn" type="button">关闭</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="dictSearchInput" class="text-input" type="search" placeholder="输入英文或中文查词（如 zilch / 坚持）…" style="flex:1;" />
+        <button class="btn btn-primary btn-sm" id="dictSearchBtn" type="button">查词</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:600;color:var(--text-secondary);" id="dictListLabel">每日热门母语词（Popular Words）</span>
+        <button class="btn btn-subtle btn-xs" id="refreshPopularBtn" type="button">↻ 换一批</button>
+      </div>
+      <div id="dictResultsList" style="max-height:48vh;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Offline Roleplay English Chat Modal (iMessage Style, Zero API Key) -->
+  <div class="modal-backdrop" id="chatModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 class="modal-title" style="margin:0;">情景英语聊天室（实时纠错）</h2>
+        <button class="btn btn-subtle btn-xs" id="closeChatBtn" type="button">关闭</button>
+      </div>
+      <div class="chips-row" id="chatSceneChips" style="margin-bottom:8px;">
+        <button class="chip active" data-scene="daily" type="button">日常闲聊</button>
+        <button class="chip" data-scene="cafe" type="button">咖啡点单</button>
+        <button class="chip" data-scene="work" type="button">职场汇报</button>
+        <button class="chip" data-scene="travel" type="button">旅行问路</button>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+        <button class="btn btn-subtle btn-xs" id="chatHintBtn" type="button">💡 看母语参考回复</button>
+        <button class="btn btn-subtle btn-xs" id="chatRestartBtn" type="button">重开本场景</button>
+      </div>
+      <div class="chat-composer">
+        <input id="chatInput" class="text-input" type="text" placeholder="用英文回复（自动检查语法并赚金币）…" style="flex:1;" />
+        <button class="btn btn-primary btn-sm" id="chatSendBtn" type="button">发送</button>
       </div>
     </div>
   </div>
@@ -4099,6 +4265,263 @@
         updateRewardUI();
         if (appState.soundOn) playRewardChime(false);
       });
+
+      /* =========================================================
+         11.8 BILINGUAL DICTIONARY + POPULAR WORDS (ZERO API KEY)
+         ========================================================= */
+      const BUILTIN_DICT = [
+        { w: 'zilch', ph: '/zɪltʃ/', zh: 'n. 无、零、什么都没有（地道口语）', ex: 'I got zilch done before noon today.' },
+        { w: 'muse', ph: '/mjuːz/', zh: 'n. 灵感来源、缪斯；v. 沉思', ex: 'Music has always been her greatest muse.' },
+        { w: 'agave', ph: '/əˈɡɑːvi/', zh: 'n. 龙舌兰属植物', ex: 'Natural agave syrup is often used as a sweetener.' },
+        { w: 'resilient', ph: '/rɪˈzɪljənt/', zh: 'adj. 有韧性的、能迅速恢复的', ex: 'Children are surprisingly resilient when adapting to change.' },
+        { w: 'nuance', ph: '/ˈnjuːɑːns/', zh: 'n. 细微差别、微妙之处', ex: 'Listening without subtitles helps you catch the nuance in tone.' },
+        { w: 'eloquent', ph: '/ˈeləkwənt/', zh: 'adj. 雄辩的、出口成章的', ex: 'She gave an eloquent speech that moved the entire room.' },
+        { w: 'pragmatic', ph: '/præɡˈmætɪk/', zh: 'adj. 务实的、讲求实际的', ex: 'We need a pragmatic plan rather than empty theory.' },
+        { w: 'immerse', ph: '/ɪˈmɜːrs/', zh: 'v. 沉浸于、专心投入', ex: 'Immerse yourself in native podcasts for 20 minutes daily.' },
+        { w: 'consistency', ph: '/kənˈsɪstənsi/', zh: 'n. 持续性、一贯性、坚持', ex: 'Consistency beats intensity when learning a language.' },
+        { w: 'breakthrough', ph: '/ˈbreɪkθruː/', zh: 'n. 重大突破', ex: 'After months of listening, he finally had a breakthrough.' },
+        { w: 'intricate', ph: '/ˈɪntrɪkət/', zh: 'adj. 错综复杂的、精细的', ex: 'The human brain is an intricate network of neurons.' },
+        { w: 'overwhelmed', ph: '/ˌoʊvərˈwelmd/', zh: 'adj. 压力山大的、不知所措的', ex: 'Take a deep breath whenever you feel overwhelmed.' },
+        { w: 'pivotal', ph: '/ˈpɪvətl/', zh: 'adj. 至关重要的、关键的', ex: 'Daily habits play a pivotal role in long-term success.' },
+        { w: 'articulate', ph: '/ɑːrˈtɪkjuleɪt/', zh: 'v. 清晰表达；adj. 表达流利的', ex: 'He can articulate complex ideas in simple words.' },
+        { w: 'ubiquitous', ph: '/juːˈbɪkwɪtəs/', zh: 'adj. 无处不在的、随处可见的', ex: 'Smartphones have become ubiquitous in modern life.' },
+        { w: 'spontaneous', ph: '/spɑːnˈteɪniəs/', zh: 'adj. 自发的、即兴的', ex: 'Real fluency means handling spontaneous conversations.' },
+        { w: 'leverage', ph: '/ˈlevərɪdʒ/', zh: 'v. 充分利用、借助；n. 杠杆优势', ex: 'You can leverage spare commute time to review flashcards.' },
+        { w: 'scrutinize', ph: '/ˈskruːtənaɪz/', zh: 'v. 仔细审查、细看', ex: 'Editors scrutinize every sentence before publication.' },
+        { w: 'compromise', ph: '/ˈkɑːmprəmaɪz/', zh: 'v. 妥协；损害、危及', ex: 'Skipping sleep will compromise your memory and focus.' },
+        { w: 'persuasive', ph: '/pərˈsweɪsɪv/', zh: 'adj. 有说服力的', ex: 'Use concrete examples to make your argument more persuasive.' },
+        { w: 'inevitable', ph: '/ɪnˈevɪtəbl/', zh: 'adj. 不可避免的、必然的', ex: 'Making mistakes is an inevitable part of speaking fluently.' },
+        { w: 'meticulous', ph: '/məˈtɪkjələs/', zh: 'adj. 一丝不苟的、极其细致的', ex: 'She is meticulous about checking her grammar and tone.' },
+        { w: 'candid', ph: '/ˈkændɪd/', zh: 'adj. 坦率的、直白的', ex: 'Thanks for your candid feedback on my presentation.' },
+        { w: 'versatile', ph: '/ˈvɜːrsətl/', zh: 'adj. 多才多艺的、多用途的', ex: 'Get is one of the most versatile verbs in spoken English.' }
+      ];
+
+      let popularOffset = 0;
+      const dictModal = document.getElementById('dictModal');
+      const dictResultsList = document.getElementById('dictResultsList');
+      const dictSearchInput = document.getElementById('dictSearchInput');
+
+      function renderDictCards(items, label) {
+        document.getElementById('dictListLabel').textContent = label;
+        if (!items.length) {
+          dictResultsList.innerHTML = '<div class="empty-state" style="padding:20px;">离线词库未收录该词，联网点击「查词」可自动查询免费英文词典。</div>';
+          return;
+        }
+        dictResultsList.innerHTML = items.map((item, idx) => (
+          '<div class="dict-entry">' +
+            '<div class="dict-head">' +
+              '<div><span class="dict-word">' + escapeHTML(item.w) + '</span><span class="dict-phonetic">' + escapeHTML(item.ph || '') + '</span></div>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button class="btn btn-subtle btn-xs" data-dict-speak="' + idx + '" type="button">朗读</button>' +
+                '<button class="btn btn-secondary btn-xs" data-dict-save="' + idx + '" type="button">+ 闪卡</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="dict-zh">' + escapeHTML(item.zh) + '</div>' +
+            (item.ex ? '<div class="dict-ex">例：' + escapeHTML(item.ex) + '</div>' : '') +
+          '</div>'
+        )).join('');
+        dictResultsList._currentItems = items;
+      }
+
+      function showPopularWords() {
+        const slice = [];
+        for (let i = 0; i < 4; i++) {
+          slice.push(BUILTIN_DICT[(popularOffset + i) % BUILTIN_DICT.length]);
+        }
+        renderDictCards(slice, '每日热门母语词（Popular Words · 离线可用）');
+      }
+
+      async function searchDictionary() {
+        const q = dictSearchInput.value.trim();
+        if (!q) {
+          showPopularWords();
+          return;
+        }
+        const ql = q.toLowerCase();
+        const localHits = BUILTIN_DICT.filter(item =>
+          item.w.toLowerCase().includes(ql) || item.zh.includes(q)
+        );
+        if (localHits.length) {
+          renderDictCards(localHits, '离线词库匹配 (' + localHits.length + ')');
+          return;
+        }
+        if (navigator.onLine && /^[a-zA-Z-]+$/.test(q)) {
+          document.getElementById('dictListLabel').textContent = '正在联网查询免费权威词典…';
+          try {
+            const resp = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(ql));
+            if (!resp.ok) throw new Error('Not found');
+            const arr = await resp.json();
+            const entry = arr[0];
+            const phonetic = entry.phonetic || ((entry.phonetics || []).find(p => p.text) || {}).text || '';
+            const items = [];
+            (entry.meanings || []).slice(0, 3).forEach(m => {
+              const def = (m.definitions || [])[0];
+              if (def) {
+                items.push({
+                  w: entry.word,
+                  ph: phonetic,
+                  zh: '(' + m.partOfSpeech + ') ' + def.definition,
+                  ex: def.example || ''
+                });
+              }
+            });
+            if (items.length) {
+              renderDictCards(items, '免费在线词典结果（无需 API Key）');
+              return;
+            }
+          } catch (_) {}
+        }
+        renderDictCards([], '未找到匹配词条');
+      }
+
+      document.getElementById('openDictBtn').addEventListener('click', () => {
+        dictSearchInput.value = '';
+        showPopularWords();
+        dictModal.classList.add('open');
+      });
+      document.getElementById('closeDictBtn').addEventListener('click', () => dictModal.classList.remove('open'));
+      dictModal.addEventListener('click', (e) => { if (e.target === dictModal) dictModal.classList.remove('open'); });
+      document.getElementById('refreshPopularBtn').addEventListener('click', () => {
+        popularOffset = (popularOffset + 4) % BUILTIN_DICT.length;
+        dictSearchInput.value = '';
+        showPopularWords();
+      });
+      document.getElementById('dictSearchBtn').addEventListener('click', searchDictionary);
+      dictSearchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchDictionary(); });
+
+      dictResultsList.addEventListener('click', (e) => {
+        const items = dictResultsList._currentItems || [];
+        const sp = e.target.closest('[data-dict-speak]');
+        if (sp && items[Number(sp.dataset.dictSpeak)]) {
+          speakText(items[Number(sp.dataset.dictSpeak)].w);
+          return;
+        }
+        const sv = e.target.closest('[data-dict-save]');
+        if (sv && items[Number(sv.dataset.dictSave)]) {
+          const it = items[Number(sv.dataset.dictSave)];
+          addNoteToNotebook(it.w + (it.ph ? ' ' + it.ph : ''), it.zh, it.ex || '词典收藏', '高阶新词');
+        }
+      });
+
+      /* =========================================================
+         11.9 OFFLINE ROLEPLAY ENGLISH CHAT (ZERO API KEY)
+         ========================================================= */
+      const CHAT_SCENES = {
+        daily: [
+          { bot: "Hey! How has your week been going so far? Anything exciting happen?", hint: "It's been pretty busy, but I finally found some time to practice English." },
+          { bot: "That sounds awesome! What do you usually do to unwind after a long day?", hint: "I usually listen to a podcast or go for a quick walk to clear my mind." },
+          { bot: "Love that routine. If you had a completely free weekend, how would you spend it?", hint: "If I had a free weekend, I'd catch up on sleep and explore a new café." },
+          { bot: "Great chatting with you! Keep practicing every day—you're sounding more natural already.", hint: "Thanks! It was great talking to you too." }
+        ],
+        cafe: [
+          { bot: "Hi there! Welcome in. What can I get started for you today?", hint: "Hi, could I get an iced oat latte with less ice, please?" },
+          { bot: "Sure thing! What size would you like, and would you care for any pastries?", hint: "A medium one, please. I'll skip the pastries today, thanks." },
+          { bot: "Got it—one medium iced oat latte, light ice. For here or to go?", hint: "To go, please. Can I pay by card?" },
+          { bot: "Of course! Just tap right here. Your drink will be ready at the end of the counter.", hint: "Awesome, thank you so much!" }
+        ],
+        work: [
+          { bot: "Morning! Could you give me a quick update on how your current project is coming along?", hint: "Sure! We've finished the first milestone and we're on track for Friday." },
+          { bot: "Glad to hear that. Are there any blockers or risks we should be aware of?", hint: "Not really, though we're still waiting for final feedback from the design team." },
+          { bot: "Good catch. What's the most important priority for you over the next two days?", hint: "My top priority is wrapping up the testing phase so we can launch smoothly." },
+          { bot: "Sounds like a solid plan. Let me know if you need any support!", hint: "Will do, appreciate the support!" }
+        ],
+        travel: [
+          { bot: "Hello! Welcome to Singapore. Are you visiting for business or leisure?", hint: "I'm here for a short vacation and to try out the local food." },
+          { bot: "You're going to love the food here! How many days are you planning to stay?", hint: "I'll be staying for five days before heading back home." },
+          { bot: "Do you need any directions to the MRT or recommendations nearby?", hint: "Could you tell me where the nearest MRT station is?" },
+          { bot: "Just head straight out of the main exit and turn left—you can't miss it. Enjoy your trip!", hint: "Got it, thanks a lot for your help!" }
+        ]
+      };
+
+      let currentChatScene = 'daily';
+      let chatStep = 0;
+      const chatModal = document.getElementById('chatModal');
+      const chatMessagesEl = document.getElementById('chatMessages');
+      const chatInputEl = document.getElementById('chatInput');
+
+      function appendChatBubble(type, text) {
+        const div = document.createElement('div');
+        div.className = 'chat-bubble ' + type;
+        div.textContent = text;
+        if (type === 'chat-bot') {
+          div.style.cursor = 'pointer';
+          div.title = '轻点朗读';
+          div.addEventListener('click', () => speakText(text));
+        }
+        chatMessagesEl.appendChild(div);
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      }
+
+      function appendChatFeedback(issues, originalText) {
+        const div = document.createElement('div');
+        if (!issues.length) {
+          div.className = 'chat-feedback perfect';
+          div.textContent = '✅ 表达清晰无语法错！(+15 XP · +6 币)';
+        } else {
+          div.className = 'chat-feedback';
+          let fixed = originalText;
+          for (let i = issues.length - 1; i >= 0; i--) {
+            fixed = fixed.slice(0, issues[i].start) + issues[i].replacement + fixed.slice(issues[i].end);
+          }
+          div.innerHTML = '<strong>💡 语法小建议：</strong>' + escapeHTML(fixed) + '<br/><span style="opacity:0.85;">' + escapeHTML(issues[0].explain) + '</span>';
+        }
+        chatMessagesEl.appendChild(div);
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      }
+
+      function startChatScene(scene) {
+        currentChatScene = scene;
+        chatStep = 0;
+        chatMessagesEl.innerHTML = '';
+        const first = CHAT_SCENES[scene][0];
+        appendChatBubble('chat-bot', first.bot);
+      }
+
+      function sendChatMessage() {
+        const msg = chatInputEl.value.trim();
+        if (!msg) return;
+        chatInputEl.value = '';
+        appendChatBubble('chat-user', msg);
+
+        const issues = analyzeText(msg);
+        appendChatFeedback(issues, msg);
+        grantReward(issues.length ? 10 : 15, issues.length ? 4 : 6, issues.length ? '对话练习' : '地道对话', 'practice');
+
+        const turns = CHAT_SCENES[currentChatScene];
+        chatStep += 1;
+        setTimeout(() => {
+          if (chatStep < turns.length) {
+            appendChatBubble('chat-bot', turns[chatStep].bot);
+          } else {
+            appendChatBubble('chat-bot', "🎉 本场景对话完成！点上方切换其他场景，或点「重开本场景」再练一遍。");
+          }
+        }, 320);
+      }
+
+      document.getElementById('openChatBtn').addEventListener('click', () => {
+        if (!chatMessagesEl.children.length) startChatScene(currentChatScene);
+        chatModal.classList.add('open');
+      });
+      document.getElementById('closeChatBtn').addEventListener('click', () => chatModal.classList.remove('open'));
+      chatModal.addEventListener('click', (e) => { if (e.target === chatModal) chatModal.classList.remove('open'); });
+      document.getElementById('chatSceneChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        document.querySelectorAll('#chatSceneChips .chip').forEach(c => c.classList.toggle('active', c === chip));
+        startChatScene(chip.dataset.scene);
+      });
+      document.getElementById('chatRestartBtn').addEventListener('click', () => startChatScene(currentChatScene));
+      document.getElementById('chatHintBtn').addEventListener('click', () => {
+        const turns = CHAT_SCENES[currentChatScene];
+        const cur = turns[Math.min(chatStep, turns.length - 1)];
+        if (cur && cur.hint) {
+          chatInputEl.value = cur.hint;
+          chatInputEl.focus();
+          showToast('已填入母语参考句，可直接修改或发送');
+        }
+      });
+      document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
+      chatInputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChatMessage(); });
 
       /* =========================================================
          12. INIT

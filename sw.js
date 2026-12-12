@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexicheck-offline-v5';
+const CACHE_NAME = 'lexicheck-offline-v6';
 const ASSETS = [
   './',
   './index.html',
